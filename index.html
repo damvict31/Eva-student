@@ -18,7 +18,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
 
     <style>
-        /* ... (styles remain the same, keeping compact) ... */
         * {
             margin: 0;
             padding: 0;
@@ -3353,7 +3352,7 @@
         }
 
         // ========================================
-        // FINALIZE EXAM - FIXED WITH FULL QUESTION DATA
+        // FINALIZE EXAM
         // ========================================
         function finalizeExam() {
             if (CBT_STATE.isFinished) return;
@@ -3390,7 +3389,6 @@
             CBT_STATE.isFinished = true;
             CBT_STATE.isReviewMode = true;
 
-            // Save attempt with full question data for corrections
             saveAttempt(score, correct, wrong, totalQuestions).then(() => {
                 showResults(score, correct, wrong, totalQuestions);
             }).catch((err) => {
@@ -3401,7 +3399,7 @@
         }
 
         // ========================================
-        // SAVE ATTEMPT - STORE FULL QUESTION DATA
+        // SAVE ATTEMPT
         // ========================================
         async function saveAttempt(score, correct, wrong, total) {
             try {
@@ -3424,7 +3422,6 @@
                     studentName = user.displayName || user.email || 'Student';
                 }
 
-                // Store FULL question data for corrections, not just IDs
                 const fullQuestions = CBT_STATE.questions.map(q => ({
                     id: q.id || 'unknown',
                     questionText: q.questionText || '',
@@ -3448,7 +3445,7 @@
                     totalQuestions: total,
                     completedAt: firebase.firestore.FieldValue.serverTimestamp(),
                     answers: CBT_STATE.answers || {},
-                    questions: fullQuestions, // Store full question data
+                    questions: fullQuestions,
                     questionIds: CBT_STATE.questions.map(q => q.id || 'unknown'),
                     autoSubmitted: CBT_STATE.isAutoSubmitted || false,
                     isPractice: CBT_STATE.isPractice || false,
@@ -3509,12 +3506,11 @@
         }
 
         // ========================================
-        // VIEW CORRECTIONS - FIXED TO USE STORED QUESTIONS
+        // VIEW CORRECTIONS
         // ========================================
         function viewCorrections() {
             document.getElementById('results-overlay').classList.remove('active');
             
-            // Use the questions already in CBT_STATE
             const questions = CBT_STATE.questions || [];
             const answers = CBT_STATE.answers || {};
             
@@ -3638,7 +3634,7 @@
         }
 
         // ========================================
-        // LOAD CORRECTIONS FOR RESULT - FIXED
+        // LOAD CORRECTIONS FOR RESULT
         // ========================================
         async function loadCorrectionsForResult(attemptId) {
             try {
@@ -3652,11 +3648,9 @@
                 let fullQuestions = [];
                 let answers = data.answers || {};
                 
-                // First try to use stored question data
                 if (data.questions && data.questions.length > 0 && typeof data.questions[0] === 'object') {
                     fullQuestions = data.questions;
                 } else {
-                    // Fallback: try to fetch by IDs
                     const questionIds = data.questionIds || data.questions || [];
                     if (questionIds.length > 0) {
                         const questionPromises = questionIds.map(qId => {
@@ -4096,11 +4090,12 @@
         }
 
         // ========================================
-        // LOAD ANNOUNCEMENTS
+        // LOAD ANNOUNCEMENTS - FIXED: ONLY ADMIN DATA
         // ========================================
         async function loadAnnouncements() {
             try {
                 const container = document.getElementById('announcements-content');
+                
                 let snapshot;
                 try {
                     snapshot = await db.collection('announcements')
@@ -4116,28 +4111,12 @@
                 }
                 
                 if (snapshot.empty) {
+                    // NO DEMO ANNOUNCEMENTS - Just a clean empty state
                     container.innerHTML = `
-                        <div class="announcement-item" style="border-left-color: var(--danger);">
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
-                                <div>
-                                    <div class="announcement-title">📢 Welcome to EVA UTME 2027</div>
-                                    <div class="announcement-date">
-                                        Today • <span class="announcement-badge urgent">URGENT</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="announcement-body">Welcome to EVA UTME 2027 preparation. Start practicing today to achieve excellence!</div>
-                        </div>
-                        <div class="announcement-item" style="border-left-color: var(--warning);">
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
-                                <div>
-                                    <div class="announcement-title">🎯 Practice Sessions Available</div>
-                                    <div class="announcement-date">
-                                        Yesterday • <span class="announcement-badge high">HIGH</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="announcement-body">Daily practice sessions are now available for all subjects. Visit the Practice page to start.</div>
+                        <div class="empty-state">
+                            <i class="fas fa-bullhorn" style="font-size: 48px; color: var(--gray-300);"></i>
+                            <h3>No announcements yet</h3>
+                            <p>Important updates from your admin will appear here</p>
                         </div>
                     `;
                     return;
@@ -4153,13 +4132,31 @@
                     };
                     const badgeClass = ann.priority === 'urgent' ? 'urgent' : ann.priority === 'high' ? 'high' : 'normal';
                     
+                    // Format date nicely
+                    let dateStr = 'Recently';
+                    if (ann.createdAt) {
+                        try {
+                            const date = ann.createdAt.toDate ? ann.createdAt.toDate() : new Date(ann.createdAt);
+                            dateStr = date.toLocaleDateString('en-US', { 
+                                weekday: 'short', 
+                                year: 'numeric', 
+                                month: 'short', 
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                        } catch (e) {
+                            dateStr = 'Recently';
+                        }
+                    }
+                    
                     html += `
                         <div class="announcement-item" style="${priorityColors[ann.priority] || priorityColors.normal}">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
                                 <div>
                                     <div class="announcement-title">${ann.title || 'Untitled'}</div>
                                     <div class="announcement-date">
-                                        ${ann.createdAt ? new Date(ann.createdAt.toDate()).toLocaleString() : 'Recently'}
+                                        ${dateStr}
                                         <span class="announcement-badge ${badgeClass}">${ann.priority ? ann.priority.toUpperCase() : 'NORMAL'}</span>
                                     </div>
                                 </div>
@@ -4171,17 +4168,15 @@
                 container.innerHTML = html;
             } catch (err) {
                 console.error('Error loading announcements:', err);
+                // Clean error state - NO demo content
                 document.getElementById('announcements-content').innerHTML = `
-                    <div class="announcement-item" style="border-left-color: var(--royal-blue);">
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
-                            <div>
-                                <div class="announcement-title">📢 Welcome to EVA Academy</div>
-                                <div class="announcement-date">
-                                    Today • <span class="announcement-badge normal">NORMAL</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="announcement-body">Welcome to the EVA UTME 2027 preparation platform.</div>
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle" style="color: var(--danger); font-size: 48px;"></i>
+                        <h3>Unable to load announcements</h3>
+                        <p style="color: var(--gray-400);">${err.message}</p>
+                        <button class="btn btn-outline" onclick="loadAnnouncements()" style="margin-top: 12px;">
+                            <i class="fas fa-redo"></i> Try Again
+                        </button>
                     </div>
                 `;
             }
@@ -4351,6 +4346,7 @@
             window.toggleTopic = toggleTopic;
             window.selectAllTopics = selectAllTopics;
             window.toggleTopicDropdown = toggleTopicDropdown;
+            window.loadAnnouncements = loadAnnouncements;
         });
     </script>
 </body>
