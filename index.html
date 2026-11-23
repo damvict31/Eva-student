@@ -15,6 +15,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
 
     <style>
@@ -100,7 +101,7 @@
         .custom-popup .popup-header .popup-close { font-size: 24px; color: var(--gray-400); cursor: pointer; padding: 4px; background: none; border: none; transition: var(--transition); }
         .custom-popup .popup-header .popup-close:hover { color: var(--gray-600); transform: rotate(90deg); }
         .custom-popup .popup-body { padding: 20px 24px; font-size: 15px; color: var(--gray-600); line-height: 1.7; }
-        .custom-popup .popup-body .popup-message { margin-bottom: 4px; }
+        .custom-popup .popup-body .popup-message { margin-bottom: 4px; white-space: pre-line; }
         .custom-popup .popup-body .popup-sub-message { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
         .custom-popup .popup-footer { padding: 16px 24px 20px 24px; display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--gray-200); background: var(--gray-50); }
         .custom-popup .popup-footer .btn-popup { padding: 10px 24px; border-radius: var(--radius-sm); font-weight: 600; font-size: 14px; transition: var(--transition); border: none; cursor: pointer; }
@@ -542,6 +543,318 @@
         @media (min-width: 768px) { .sidebar { display: flex !important; } .bottom-nav { display: none !important; } .main-content { padding: 24px 40px 40px 40px; } .nav-sheet .question-grid { grid-template-columns: repeat(8, 1fr); } .nav-sheet { max-width: 500px; left: 50%; transform: translateX(-50%) translateY(100%); border-radius: 20px; } .nav-sheet.active { transform: translateX(-50%) translateY(0); } .nav-sheet-overlay { display: none !important; } .cbt-header .header-right .btn-nav-toggle { display: none; } .cbt-calculator-toggle { bottom: 40px; right: 40px; } .cbt-calculator { bottom: 110px; right: 40px; } .knowledge-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
         @media (max-width: 767px) { .bottom-nav { display: flex !important; } .sidebar { display: none !important; } .main-content { padding: 16px 16px 80px 16px; } .subject-card .card-body .config-row { grid-template-columns: 1fr; } .test-settings { grid-template-columns: 1fr; } .nav-sheet .question-grid { grid-template-columns: repeat(5, 1fr); } .cbt-header { padding: 8px 12px; min-height: 48px; } .question-content { padding: 14px 12px 12px 12px; } .cbt-footer { padding: 8px 12px; } .results-modal .score-display .score-number { font-size: 48px; } .stats-grid { grid-template-columns: 1fr 1fr; } .auth-card { padding: 32px 20px; } .cbt-calculator { width: 240px; right: 10px; bottom: 130px; } .cbt-calculator-toggle { bottom: 70px; right: 10px; width: 48px; height: 48px; font-size: 20px; } .cbt-subject-switcher { padding: 6px 12px; } .cbt-subject-switcher .subject-tab { font-size: 11px; padding: 2px 12px; } .knowledge-grid { grid-template-columns: 1fr; } .topic-selector-wrapper { padding: 8px; } .topic-dropdown-container .topic-dropdown-menu { max-height: 150px; } }
         @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } .nav-sheet .question-grid { grid-template-columns: repeat(4, 1fr); } .subject-selector .subject-chip { font-size: 12px; padding: 4px 10px; } .practice-setup { padding: 12px; } .results-modal { padding: 16px; margin: 20px auto; } .results-modal .score-display .score-number { font-size: 36px; } }
+
+        /* ===== v2 additions: images, exam layout, results, corrections ===== */
+        .zoomable { cursor: zoom-in; }
+        .img-failed { display: inline-block; padding: 10px 14px; background: #fef3c7; color: #92400e; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; }
+        .q-wrap { max-width: 820px; margin: 0 auto; }
+        .q-badge-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+        .q-subject-badge { font-size: 12px; font-weight: 600; color: var(--royal-blue); background: #e8eaf6; padding: 2px 12px; border-radius: 12px; display: inline-block; }
+        .q-year-badge { font-size: 12px; font-weight: 500; color: var(--gray-500); background: var(--gray-100); padding: 2px 10px; border-radius: 12px; }
+        .q-passage { background: var(--gray-100); border-left: 4px solid var(--royal-blue); padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.7; margin-bottom: 12px; }
+        .q-section { font-size: 14px; font-style: italic; color: var(--gray-600); margin-bottom: 10px; }
+        .q-images { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0 0 18px 0; }
+        .q-images.multi { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+        .q-figure { margin: 0; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 10px; text-align: center; }
+        .q-figure img { width: 100%; height: auto; max-height: 380px; object-fit: contain; display: block; margin: 0 auto; border-radius: 6px; background: #fff; }
+        .q-figure figcaption { font-size: 11px; color: var(--gray-400); margin-top: 6px; }
+        .question-content .options .option .option-text { display: flex; flex-direction: column; gap: 8px; }
+        .question-content .options .option .option-image { margin-top: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .question-content .options .option .option-image img { max-width: 100%; max-height: 220px; object-fit: contain; background: #fff; }
+        .q-options .opt .opt-image { display: flex; flex-wrap: wrap; gap: 6px; }
+        .corrections-modal .correction-item .correction-body .q-images { margin: 8px 0 12px 0; }
+        .corrections-modal .correction-item .correction-body .q-figure img { max-height: 260px; }
+        .corrections-modal .correction-item .correction-body .q-options .opt .opt-image img { max-height: 160px; cursor: zoom-in; }
+        .corrections-modal .correction-item .correction-body .q-passage { margin-bottom: 8px; }
+        .corrections-modal .correction-item .correction-body .q-options .opt { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+        .correction-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .filter-chip { padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; background: var(--gray-100); color: var(--gray-600); border: 2px solid transparent; cursor: pointer; transition: var(--transition); }
+        .filter-chip span { font-size: 11px; opacity: 0.7; margin-left: 2px; }
+        .filter-chip:hover { background: var(--gray-200); }
+        .filter-chip.active { background: #e8eaf6; color: var(--royal-blue); border-color: var(--royal-blue); font-weight: 600; }
+        .results-bar { width: 100%; height: 8px; background: var(--gray-200); border-radius: 8px; overflow: hidden; }
+        .results-bar-fill { height: 100%; background: var(--royal-blue-gradient); border-radius: 8px; transition: width 0.5s ease; }
+        .result-message { text-align: center; color: var(--gray-600); font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+        .result-breakdown { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; padding: 14px; background: var(--gray-50); border-radius: var(--radius-sm); }
+        .result-breakdown .rb-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; color: var(--gray-700); }
+        .result-card .result-type { font-size: 12px; color: var(--gray-400); font-weight: 400; margin-left: 6px; }
+        .result-card .result-score-pill { font-weight: 800; font-size: 22px; }
+        .result-card .result-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 12px; }
+        .result-card .result-stats span { display: block; font-size: 12px; color: var(--gray-500); }
+        .result-card .result-stats strong { font-size: 15px; }
+        .question-nav-buttons { justify-content: space-between; }
+        .question-nav-buttons .btn-next, .question-nav-buttons .btn-submit { margin-left: auto; }
+        @media (min-width: 768px) {
+            .question-content { padding: 28px 24px 100px; }
+            .question-content .question-text { font-size: 18px; }
+            .cbt-header { padding: 10px 28px; }
+        }
+        .img-missing { background: #fef3c7; color: #92400e; border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; margin-bottom: 14px; word-break: break-all; }
+
+        /* ===== Dashboard redesign ===== */
+        .dash-hero { background: var(--royal-blue-gradient); color: var(--white); border-radius: 20px; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(26,35,126,0.25); }
+        .dash-hero::before { content: ''; position: absolute; width: 320px; height: 320px; right: -80px; top: -140px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 70%); pointer-events: none; }
+        .dash-hero::after { content: ''; position: absolute; width: 220px; height: 220px; left: 38%; bottom: -150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.09), transparent 70%); pointer-events: none; }
+        .dash-hero-text { position: relative; z-index: 1; min-width: 0; }
+        .dash-eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; opacity: 0.8; }
+        .dash-hero h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; margin: 2px 0 4px; word-break: break-word; }
+        .dash-hero p { font-size: 14px; opacity: 0.85; }
+        .dash-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); }
+        .chip-ok { background: rgba(16,185,129,0.22); color: #d1fae5; border: 1px solid rgba(16,185,129,0.45); }
+        .chip-warn { background: rgba(245,158,11,0.25); color: #fef3c7; border: 1px solid rgba(245,158,11,0.5); }
+        .chip-light { background: rgba(255,255,255,0.16); color: var(--white); border: 1px solid rgba(255,255,255,0.28); }
+        .dash-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+        .btn-hero { padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; transition: var(--transition); }
+        .btn-hero.primary { background: var(--white); color: var(--royal-blue); box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+        .btn-hero.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+        .btn-hero.ghost { background: rgba(255,255,255,0.14); color: var(--white); border: 1px solid rgba(255,255,255,0.35); }
+        .btn-hero.ghost:hover { background: rgba(255,255,255,0.24); }
+
+        .stats-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+        .stat-card { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 16px; transition: var(--transition); }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .stat-card .stat-text { flex: 1; min-width: 0; }
+        .stat-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+        .stat-icon.blue { background: #e8eaf6; color: #1a237e; }
+        .stat-icon.green { background: #d1fae5; color: #047857; }
+        .stat-icon.amber { background: #fef3c7; color: #b45309; }
+        .stat-icon.purple { background: #ede9fe; color: #6d28d9; }
+        .stat-card .stat-value { font-size: 26px; line-height: 1.15; }
+        .stat-bar { height: 5px; background: var(--gray-100); border-radius: 5px; margin-top: 6px; overflow: hidden; }
+        .stat-bar span { display: block; height: 100%; width: 0; background: var(--success); border-radius: 5px; transition: width 0.6s ease; }
+
+        .dash-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+        .dash-grid .card { margin-bottom: 16px; border-radius: 16px; }
+        .dash-grid .card-header h3 i { color: var(--royal-blue); margin-right: 6px; font-size: 14px; }
+        .link-btn { color: var(--royal-blue); font-weight: 600; font-size: 13px; padding: 4px 8px; border-radius: 6px; }
+        .link-btn:hover { background: #e8eaf6; }
+        .activity-list { display: flex; flex-direction: column; }
+        .activity-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--gray-100); }
+        .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .activity-item:first-child { padding-top: 0; }
+        .activity-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+        .activity-icon.ok, .activity-score.ok { background: #d1fae5; color: #047857; }
+        .activity-icon.mid, .activity-score.mid { background: #fef3c7; color: #b45309; }
+        .activity-icon.low, .activity-score.low { background: #fee2e2; color: #b91c1c; }
+        .activity-info { flex: 1; min-width: 0; }
+        .activity-title { font-weight: 600; font-size: 14px; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .activity-tag { font-size: 10px; font-weight: 600; color: var(--gray-500); background: var(--gray-100); padding: 1px 8px; border-radius: 10px; margin-left: 4px; vertical-align: middle; }
+        .activity-sub { font-size: 12px; color: var(--gray-500); margin-top: 1px; }
+        .activity-score { font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 20px; flex-shrink: 0; }
+        .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .quick-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 14px; background: var(--gray-50); border: 1px solid var(--gray-200); font-weight: 600; font-size: 13px; color: var(--gray-700); text-align: left; transition: var(--transition); }
+        .quick-tile:hover { background: var(--white); border-color: var(--royal-blue); transform: translateY(-2px); box-shadow: var(--shadow); }
+        .qt-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        .qt-icon.blue { background: #e8eaf6; color: #1a237e; }
+        .qt-icon.green { background: #d1fae5; color: #047857; }
+        .qt-icon.amber { background: #fef3c7; color: #b45309; }
+        .qt-icon.purple { background: #ede9fe; color: #6d28d9; }
+        .tip-card { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fde68a; }
+        .tip-title { font-weight: 700; color: #92400e; font-size: 13px; margin-bottom: 6px; }
+        .tip-card p { font-size: 13px; color: #78350f; line-height: 1.6; }
+        @media (max-width: 900px) {
+            .dash-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .dash-hero { padding: 22px 20px; border-radius: 18px; }
+            .dash-hero h1 { font-size: 24px; }
+            .dash-hero-actions { width: 100%; }
+            .btn-hero { flex: 1; justify-content: center; padding: 12px 10px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
+            .stat-card .stat-text { width: 100%; }
+            .stat-card .stat-value { font-size: 22px; }
+        }
+
+        /* ===== App-wide redesign ===== */
+        .main-content > .page-section { max-width: 1100px; margin-left: auto; margin-right: auto; }
+        .page-section .page-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+        .page-header .ph-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--royal-blue-gradient); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; box-shadow: 0 6px 16px rgba(26,35,126,0.25); }
+        .page-section .page-header h1 { font-size: 24px; letter-spacing: -0.4px; line-height: 1.2; }
+        .empty-state i { display: inline-flex; width: 84px; height: 84px; align-items: center; justify-content: center; border-radius: 50%; background: var(--gray-100); font-size: 34px; margin-bottom: 16px; }
+        .toast { border-radius: 12px; }
+
+        /* sidebar + bottom nav */
+        .sidebar { padding: 22px 14px; box-shadow: 1px 0 0 var(--gray-200); }
+        .sidebar .brand { padding: 0 6px; }
+        .sidebar .brand .brand-icon { width: 42px; height: 42px; border-radius: 12px; box-shadow: 0 6px 14px rgba(26,35,126,0.3); }
+        .sidebar nav::before { content: 'MENU'; display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--gray-400); padding: 0 14px 8px; }
+        .sidebar .nav-item { border-radius: 12px; padding: 11px 14px; margin-bottom: 4px; }
+        .sidebar .nav-item.active { background: var(--royal-blue-gradient); color: var(--white); box-shadow: 0 6px 16px rgba(26,35,126,0.28); }
+        .sidebar .nav-item.active i { color: var(--white); }
+        .sidebar .user-section { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 14px; padding: 12px; }
+        .bottom-nav { border-top: none; border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(26,35,126,0.14); }
+        .bottom-nav .nav-item { border-radius: 14px; }
+        .bottom-nav .nav-item.active { background: var(--royal-blue); color: var(--white); }
+
+        /* practice setup */
+        .practice-setup { background: transparent; border: none; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+        .practice-setup .setup-step, .practice-setup .setup-step:last-child { background: var(--white); border: 1px solid var(--gray-200); border-radius: 16px; padding: 20px; margin: 0; box-shadow: var(--shadow); }
+        .practice-setup .step-title { font-size: 15px; font-weight: 700; color: var(--gray-800); text-transform: none; letter-spacing: 0; margin-bottom: 14px; }
+        .practice-setup .step-title .step-number { width: 28px; height: 28px; border-radius: 9px; background: var(--royal-blue-gradient); }
+        .subject-chip { padding: 7px 14px; border-radius: 22px; background: #e8eaf6; font-weight: 600; }
+        .subject-card { border-radius: 14px; box-shadow: 0 1px 4px rgba(26,35,126,0.05); }
+        .subject-card .card-header { padding: 14px 16px; background: linear-gradient(135deg, #f5f6ff, #fff); }
+        .test-settings .setting-group .radio-group .radio-option { padding: 12px 14px; border: 2px solid var(--gray-200); border-radius: 12px; transition: var(--transition); }
+        .test-settings .setting-group .radio-group .radio-option:hover { border-color: var(--royal-blue-light); }
+        .test-settings .setting-group .radio-group .radio-option:has(input:checked) { border-color: var(--royal-blue); background: #eef0fb; }
+        .test-settings .setting-group .radio-group .radio-option .radio-label { font-weight: 600; }
+        .practice-summary { background: linear-gradient(135deg, #f5f6ff, #eef0fb); border: 1px solid #dfe3f8; border-radius: 14px; }
+        #start-practice-btn { background: var(--royal-blue-gradient); padding: 14px 30px; border-radius: 12px; font-size: 16px; font-weight: 700; box-shadow: 0 8px 20px rgba(26,35,126,0.28); }
+        #start-practice-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(26,35,126,0.35); }
+
+        /* quizzes */
+        .quiz-card { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 14px; flex-wrap: wrap; }
+        .quiz-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+        .quiz-card .quiz-icon { width: 54px; height: 54px; border-radius: 15px; background: #e8eaf6; color: var(--royal-blue); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .quiz-card.upcoming .quiz-icon { background: #fef3c7; color: #b45309; }
+        .quiz-card .quiz-body { flex: 1; min-width: 200px; }
+        .quiz-card .quiz-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+        .quiz-card .quiz-meta { gap: 8px; }
+        .quiz-card .quiz-meta span { background: var(--gray-100); padding: 2px 10px; border-radius: 20px; font-size: 12px; color: var(--gray-600); }
+        .quiz-card .quiz-meta span i { color: var(--royal-blue); margin-right: 3px; }
+        .quiz-card .quiz-action { display: flex; align-items: center; gap: 12px; }
+        .quiz-card .quiz-action .btn { padding: 10px 20px; border-radius: 10px; font-weight: 600; }
+
+        /* knowledge hub */
+        .knowledge-toolbar { margin-bottom: 16px; }
+        .search-input { position: relative; max-width: 460px; }
+        .search-input i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-400); font-size: 14px; }
+        .search-input input { width: 100%; padding: 12px 16px 12px 40px; border-radius: 12px; border: 2px solid var(--gray-200); background: var(--white); font-size: 14px; transition: var(--transition); }
+        .search-input input:focus { border-color: var(--royal-blue); box-shadow: 0 0 0 4px rgba(26,35,126,0.08); }
+        .knowledge-card { border-radius: 16px; padding: 18px; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+        .knowledge-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+        .knowledge-card .kc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .kc-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 21px; background: #e0e4ea; color: #4a5a72; }
+        .kc-icon.pdf { background: #fee2e2; color: #dc2626; }
+        .kc-icon.image { background: #dbeafe; color: #2563eb; }
+        .kc-icon.document { background: #dbeafe; color: #1d4ed8; }
+        .kc-icon.excel { background: #d1fae5; color: #16a34a; }
+        .kc-icon.powerpoint { background: #fce7f3; color: #be185d; }
+        .knowledge-card .file-title { font-size: 15px; font-weight: 700; line-height: 1.4; }
+        .knowledge-card .file-actions { margin-top: auto; padding-top: 6px; }
+        .knowledge-card .file-actions .btn { padding: 7px 14px; border-radius: 9px; }
+
+
+        .knowledge-card .file-type-badge { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; background: #e0e4ea; color: #4a5a72; }
+        .knowledge-card .file-type-badge.pdf { background: #fee2e2; color: #991b1b; }
+        .knowledge-card .file-type-badge.image, .knowledge-card .file-type-badge.document { background: #dbeafe; color: #1e40af; }
+        .knowledge-card .file-type-badge.excel { background: #d1fae5; color: #065f46; }
+        .knowledge-card .file-type-badge.powerpoint { background: #fce7f3; color: #9d174d; }
+
+        /* announcements */
+        .announcement-item { display: flex; gap: 14px; border: 1px solid var(--gray-200); border-left: 1px solid var(--gray-200); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+        .announcement-item.high { border-color: #fde68a; background: #fffdf5; }
+        .announcement-item.urgent { border-color: #fecaca; background: #fffafa; }
+        .ann-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 17px; }
+        .ann-icon.normal { background: #e8eaf6; color: var(--royal-blue); }
+        .ann-icon.high { background: #fef3c7; color: #b45309; }
+        .ann-icon.urgent { background: #fee2e2; color: #b91c1c; }
+        .ann-main { flex: 1; min-width: 0; }
+        .ann-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .announcement-item .announcement-title { font-weight: 700; font-size: 16px; line-height: 1.4; }
+        .announcement-item .announcement-date { margin-top: 2px; }
+        .announcement-item .announcement-body { margin-top: 10px; line-height: 1.7; word-break: break-word; }
+
+        /* results list */
+        .score-ring { --p: 0; --c: var(--royal-blue); width: 68px; height: 68px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--gray-200) 0); display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
+        .score-ring::before { content: ''; position: absolute; inset: 7px; background: var(--white); border-radius: 50%; }
+        .score-ring > span { position: relative; font-weight: 800; font-size: 15px; color: var(--c); }
+        .result-row { display: flex; align-items: center; gap: 18px; background: var(--white); border: 1px solid var(--gray-200); border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow); flex-wrap: wrap; transition: var(--transition); }
+        .result-row:hover { box-shadow: var(--shadow-lg); }
+        .result-row .rr-info { flex: 1; min-width: 200px; }
+        .result-row .rr-title { font-weight: 700; font-size: 15px; }
+        .result-row .result-type { font-size: 11px; font-weight: 600; color: var(--gray-500); background: var(--gray-100); padding: 1px 9px; border-radius: 10px; margin-left: 4px; }
+        .result-row .rr-sub { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+        .result-row .rr-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .result-row .rr-stats span { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 20px; background: var(--gray-100); color: var(--gray-600); }
+        .result-row .rr-stats .ok { background: #d1fae5; color: #047857; }
+        .result-row .rr-stats .bad { background: #fee2e2; color: #b91c1c; }
+        .result-row .btn { padding: 10px 18px; border-radius: 10px; font-weight: 600; }
+
+        /* exam screen */
+        .cbt-header { background: var(--royal-blue-gradient); border-bottom: none; box-shadow: 0 4px 14px rgba(26,35,126,0.25); }
+        .cbt-header .header-left .logo-icon { background: var(--white); color: var(--royal-blue); }
+        .cbt-header .header-left .exam-title { color: var(--white); }
+        .cbt-header .header-left .exam-title .subject-name { color: rgba(255,255,255,0.75); }
+        .cbt-header .header-center .timer { background: rgba(255,255,255,0.16); color: var(--white); }
+        .cbt-header .header-center .timer i { color: rgba(255,255,255,0.8); }
+        .cbt-header .header-right .btn-exit { background: rgba(255,255,255,0.16); color: var(--white); }
+        .cbt-header .header-right .btn-exit:hover { background: var(--danger); color: var(--white); }
+        .cbt-header .header-right .btn-nav-toggle { background: rgba(255,255,255,0.16); color: var(--white); }
+        .cbt-header .header-right .btn-nav-toggle .badge { background: var(--white); color: var(--royal-blue); }
+        .question-content .question-text { background: var(--white); border: 1px solid var(--gray-200); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); font-size: 17px; }
+        .question-content .options { gap: 10px; margin-top: 14px; }
+        .question-content .options .option { padding: 14px 16px; border-radius: 14px; align-items: center; }
+        .question-content .options .option:hover:not(.disabled) { transform: translateX(2px); border-color: var(--royal-blue-light); }
+        .question-content .options .option .option-letter { width: 30px; height: 30px; min-width: 30px; border-radius: 50%; background: var(--gray-100); display: flex; align-items: center; justify-content: center; font-size: 13px; padding: 0; transition: var(--transition); }
+        .question-content .options .option.selected .option-letter { background: var(--royal-blue); color: var(--white); }
+        .question-content .options .option.correct .option-letter { background: var(--success); color: var(--white); }
+        .question-content .options .option.wrong .option-letter { background: var(--danger); color: var(--white); }
+        .question-content .options .option .option-check { margin-top: 0; }
+        .question-nav-buttons .btn-nav { border-radius: 12px; padding: 12px 22px; }
+        .cbt-footer { box-shadow: 0 -4px 14px rgba(0,0,0,0.05); }
+
+        /* results + corrections overlays */
+        .results-modal { border-radius: 24px; max-width: 560px; }
+        .results-modal .score-display { padding: 8px 0 4px; }
+        .results-modal .score-display .score-ring.big { width: 160px; height: 160px; margin: 0 auto 8px; }
+        .results-modal .score-display .score-ring.big::before { inset: 13px; }
+        .results-modal .score-display .score-ring .score-number { position: relative; font-size: 40px; color: var(--c); line-height: 1; }
+        .results-modal .score-details { border: none; gap: 10px; padding: 8px 0; }
+        .results-modal .score-details > div { flex: 1; background: var(--gray-50); border-radius: 14px; padding: 12px 8px; }
+        .results-modal .score-details .correct { background: #ecfdf5; }
+        .results-modal .score-details .wrong { background: #fef2f2; }
+        .results-modal .results-actions .btn { border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .corrections-modal { border-radius: 24px; }
+        .corrections-modal .correction-item { border-radius: 14px; }
+
+
+        .subject-loading { padding: 8px 4px; }
+        .subject-loading .skel { height: 40px; border-radius: 10px; margin-bottom: 10px; background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%); background-size: 200% 100%; animation: skelMove 1.2s linear infinite; }
+        .subject-loading p { text-align: center; color: var(--gray-500); font-size: 13px; margin-top: 6px; }
+        @keyframes skelMove { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+
+        .cbt-header { gap: 14px; }
+        .cbt-header .header-right { margin-left: 4px; }
+        /* ===== mobile polish: header, calculator button, tap targets ===== */
+        @media (max-width: 767px) {
+            .cbt-header .header-right .btn-nav-toggle { display: none; }
+            .cbt-header .header-center .timer { font-size: 15px; padding: 6px 12px; }
+            .cbt-header .header-right .btn-exit { min-height: 38px; padding: 8px 14px; font-size: 13px; }
+            .cbt-calculator-toggle { bottom: 6px; right: 98px; width: 40px; height: 40px; font-size: 17px; box-shadow: 0 3px 10px rgba(26,35,126,0.3); }
+            .cbt-calculator { bottom: 62px; right: 10px; }
+            .cbt-calculator .calc-close { width: 36px; height: 36px; top: 4px; right: 6px; }
+            .cbt-footer .footer-actions .btn-nav-toggle { min-height: 36px; padding: 6px 16px; font-size: 13px; }
+            .cbt-subject-switcher .subject-tab { min-height: 36px; }
+            .link-btn { padding: 8px 10px; }
+            .btn-sm { min-height: 36px; }
+            .clear-all-btn { min-height: 36px; }
+            .question-content { padding-bottom: 80px; }
+        }
+        @media (max-width: 420px) {
+            .cbt-header .header-left .exam-title { display: none; }
+            .cbt-header .header-center { flex: 1; justify-content: center; }
+        }
+
+        /* sign in */
+        #auth-container { background: radial-gradient(circle at 15% 15%, #3949ab 0, transparent 45%), radial-gradient(circle at 85% 90%, #303f9f 0, transparent 40%), var(--royal-blue-gradient); }
+        .auth-card { border-radius: 24px; padding: 40px 34px; box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+        .auth-card .logo .logo-mark { width: 60px; height: 60px; border-radius: 18px; background: var(--royal-blue-gradient); color: var(--white); font-weight: 800; font-size: 26px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; box-shadow: 0 10px 24px rgba(26,35,126,0.35); }
+        .auth-card .input-wrapper { border-radius: 12px; }
+        .auth-card .btn-primary { border-radius: 12px; padding: 15px; box-shadow: 0 8px 20px rgba(26,35,126,0.3); }
+
+        @media (max-width: 600px) {
+            .page-section .page-header h1 { font-size: 21px; }
+            .page-header .ph-icon { width: 42px; height: 42px; font-size: 17px; }
+            .quiz-card .quiz-action { width: 100%; justify-content: space-between; }
+            .result-row .btn { width: 100%; justify-content: center; }
+            .announcement-item { padding: 14px; }
+            .question-content .question-text { padding: 14px 16px; font-size: 16px; }
+            .practice-setup .setup-step, .practice-setup .setup-step:last-child { padding: 16px; }
+        }
     </style>
 </head>
 <body>
@@ -573,6 +886,7 @@
     <div id="auth-container">
         <div id="login-form" class="auth-card">
             <div class="logo">
+                <div class="logo-mark">E</div>
                 <h1>EVA <span>Student</span></h1>
                 <p>Excellence Visionary Academy</p>
             </div>
@@ -620,6 +934,7 @@
 
         <div id="register-form" class="auth-card hidden">
             <div class="logo">
+                <div class="logo-mark">E</div>
                 <h1>EVA <span>Student</span></h1>
                 <p>Create your account</p>
             </div>
@@ -669,6 +984,7 @@
 
         <div id="reset-form" class="auth-card hidden">
             <div class="logo">
+                <div class="logo-mark">E</div>
                 <h1>EVA <span>Student</span></h1>
                 <p>Reset Password</p>
             </div>
@@ -739,68 +1055,85 @@
 
         <main class="main-content">
             <section id="page-dashboard" class="page-section active">
-                <div class="page-header">
-                    <h1>Welcome, <span id="welcome-name">Student</span>!</h1>
-                    <p>Your EVA UTME 2027 learning journey</p>
+                <div class="dash-hero">
+                    <div class="dash-hero-text">
+                        <span class="dash-eyebrow" id="dash-greeting">Welcome back</span>
+                        <h1><span id="welcome-name">Student</span></h1>
+                        <p>Your EVA UTME 2027 learning journey</p>
+                        <div class="dash-chips">
+                            <span id="account-status"></span>
+                            <span id="cohort-display"></span>
+                        </div>
+                    </div>
+                    <div class="dash-hero-actions">
+                        <button class="btn-hero primary" onclick="showPage('practice')"><i class="fas fa-play"></i> Start practice</button>
+                        <button class="btn-hero ghost" onclick="showPage('quizzes')"><i class="fas fa-tasks"></i> Open quizzes</button>
+                    </div>
                 </div>
 
                 <div class="stats-grid" id="stats-grid">
                     <div class="stat-card">
-                        <div class="stat-label">Quizzes Taken</div>
-                        <div class="stat-value" id="stat-quizzes">0</div>
+                        <div class="stat-icon blue"><i class="fas fa-clipboard-check"></i></div>
+                        <div class="stat-text">
+                            <div class="stat-label">Quizzes Taken</div>
+                            <div class="stat-value" id="stat-quizzes">0</div>
+                        </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-label">Average Score</div>
-                        <div class="stat-value" id="stat-score">0%</div>
+                        <div class="stat-icon green"><i class="fas fa-bullseye"></i></div>
+                        <div class="stat-text">
+                            <div class="stat-label">Average Score</div>
+                            <div class="stat-value" id="stat-score">0%</div>
+                            <div class="stat-bar"><span id="stat-score-bar"></span></div>
+                        </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-label">Questions Practiced</div>
-                        <div class="stat-value" id="stat-questions">0</div>
+                        <div class="stat-icon amber"><i class="fas fa-question-circle"></i></div>
+                        <div class="stat-text">
+                            <div class="stat-label">Questions Practiced</div>
+                            <div class="stat-value" id="stat-questions">0</div>
+                        </div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-label">Best Score</div>
-                        <div class="stat-value" id="stat-best">0%</div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Recent Activity</h3>
-                    </div>
-                    <div class="card-body">
-                        <div id="recent-activity">
-                            <div class="empty-state">
-                                <i class="fas fa-clock"></i>
-                                <h3>No recent activity</h3>
-                                <p>Start practicing to see your progress here</p>
-                            </div>
+                        <div class="stat-icon purple"><i class="fas fa-trophy"></i></div>
+                        <div class="stat-text">
+                            <div class="stat-label">Best Score</div>
+                            <div class="stat-value" id="stat-best">0%</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Account Status</h3>
-                    </div>
-                    <div class="card-body">
-                        <div id="account-status">
-                            <div class="empty-state">
-                                <i class="fas fa-spinner fa-spin"></i>
-                                <h3>Checking status...</h3>
+                <div class="dash-grid">
+                    <div class="card dash-main">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                            <button class="link-btn" onclick="showPage('results')">View all <i class="fas fa-arrow-right"></i></button>
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-activity">
+                                <div class="empty-state">
+                                    <i class="fas fa-clock"></i>
+                                    <h3>No recent activity</h3>
+                                    <p>Start practicing to see your progress here</p>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h3><i class="fas fa-users" style="color: var(--royal-blue);"></i> My Cohort</h3>
-                    </div>
-                    <div class="card-body">
-                        <div id="cohort-display">
-                            <div class="empty-state">
-                                <i class="fas fa-spinner fa-spin"></i>
-                                <h3>Loading cohort...</h3>
+                    <div class="dash-side">
+                        <div class="card">
+                            <div class="card-header"><h3><i class="fas fa-bolt"></i> Quick Actions</h3></div>
+                            <div class="card-body quick-grid">
+                                <button class="quick-tile" onclick="showPage('practice')"><span class="qt-icon blue"><i class="fas fa-pencil-alt"></i></span><span>Practice</span></button>
+                                <button class="quick-tile" onclick="showPage('quizzes')"><span class="qt-icon green"><i class="fas fa-tasks"></i></span><span>Quizzes</span></button>
+                                <button class="quick-tile" onclick="showPage('knowledge')"><span class="qt-icon amber"><i class="fas fa-book"></i></span><span>Knowledge Hub</span></button>
+                                <button class="quick-tile" onclick="showPage('announcements')"><span class="qt-icon purple"><i class="fas fa-bullhorn"></i></span><span>Announcements</span></button>
+                            </div>
+                        </div>
+                        <div class="card tip-card">
+                            <div class="card-body">
+                                <div class="tip-title"><i class="fas fa-lightbulb"></i> Study tip</div>
+                                <p id="dash-tip">Review your corrections after every session. Wrong answers are where the marks are hiding.</p>
                             </div>
                         </div>
                     </div>
@@ -809,8 +1142,11 @@
 
             <section id="page-practice" class="page-section">
                 <div class="page-header">
-                    <h1>Practice Setup</h1>
-                    <p>Configure your CBT practice session</p>
+                    <span class="ph-icon"><i class="fas fa-pencil-alt"></i></span>
+                    <div>
+                        <h1>Practice Setup</h1>
+                        <p>Build your own CBT session in four quick steps</p>
+                    </div>
                 </div>
 
                 <div id="practice-content">
@@ -916,8 +1252,11 @@
 
             <section id="page-quizzes" class="page-section">
                 <div class="page-header">
-                    <h1>EVA Quizzes</h1>
-                    <p>Weekly quizzes to test your knowledge</p>
+                    <span class="ph-icon"><i class="fas fa-tasks"></i></span>
+                    <div>
+                        <h1>EVA Quizzes</h1>
+                        <p>Weekly quizzes to test your knowledge</p>
+                    </div>
                 </div>
                 <div id="quizzes-list">
                     <div class="empty-state">
@@ -929,9 +1268,16 @@
 
             <section id="page-knowledge" class="page-section">
                 <div class="page-header">
-                    <h1>Knowledge Hub</h1>
-                    <p>Access study materials and resources</p>
+                    <span class="ph-icon"><i class="fas fa-book-open"></i></span>
+                    <div>
+                        <h1>Knowledge Hub</h1>
+                        <p>Study materials and resources, all in one place</p>
+                    </div>
                 </div>
+                <div class="knowledge-toolbar">
+                    <div class="search-input"><i class="fas fa-search"></i><input type="search" id="knowledge-search" placeholder="Search materials by title or category..." oninput="filterKnowledge()" /></div>
+                </div>
+                <div id="knowledge-empty" class="empty-state" style="display:none;"><i class="fas fa-search"></i><h3>No matches</h3><p>Try a different word</p></div>
                 <div id="knowledge-content">
                     <div class="empty-state">
                         <i class="fas fa-spinner fa-spin"></i>
@@ -942,8 +1288,11 @@
 
             <section id="page-announcements" class="page-section">
                 <div class="page-header">
-                    <h1>Announcements</h1>
-                    <p>Stay updated with important information</p>
+                    <span class="ph-icon"><i class="fas fa-bullhorn"></i></span>
+                    <div>
+                        <h1>Announcements</h1>
+                        <p>Stay updated with important information</p>
+                    </div>
                 </div>
                 <div id="announcements-content">
                     <div class="empty-state">
@@ -955,8 +1304,11 @@
 
             <section id="page-results" class="page-section">
                 <div class="page-header">
-                    <h1>My Results</h1>
-                    <p>Track your performance over time</p>
+                    <span class="ph-icon"><i class="fas fa-chart-line"></i></span>
+                    <div>
+                        <h1>My Results</h1>
+                        <p>Every session you have completed, with full corrections</p>
+                    </div>
                 </div>
                 <div id="results-content">
                     <div class="empty-state">
@@ -1037,7 +1389,7 @@
                 <span class="q-meta">
                     <span id="cbt-subject-display">English</span>
                     <span class="q-separator">•</span>
-                    <span id="cbt-year-display">2025</span>
+                    <span id="cbt-year-display"></span>
                 </span>
                 <div class="progress-wrapper">
                     <div class="progress-bar">
@@ -1127,9 +1479,10 @@
                 <button onclick="closeResults()" style="font-size: 24px; color: var(--gray-400); cursor: pointer; padding: 4px; background: none; border: none;">&times;</button>
             </div>
             <div class="score-display">
-                <div class="score-number" id="result-score">0%</div>
+                <div class="score-ring big" id="result-ring"><div class="score-number" id="result-score">0%</div></div>
                 <div class="score-label">Your Score</div>
             </div>
+            <div id="result-breakdown"></div>
             <div class="score-details">
                 <div class="correct">
                     <div class="num" id="result-correct">0</div>
@@ -1164,6 +1517,7 @@
                     <button class="modal-close" onclick="closeCorrections()">&times;</button>
                 </div>
             </div>
+            <div id="correction-filters" class="correction-filters"></div>
             <div id="corrections-content"></div>
             <div class="modal-footer" style="display: flex; justify-content: space-between; gap: 10px; padding-top: 16px; border-top: 1px solid var(--gray-200); margin-top: 16px;">
                 <button class="btn btn-outline" onclick="closeCorrections()">Close</button>
@@ -1285,11 +1639,17 @@
                 year: raw.year ? String(raw.year) : '',
                 difficulty: raw.difficulty || 'medium',
                 questionText: raw.questionText || raw.text || raw.question || '',
-                questionImages: extractQuestionImages(raw),
+                questionImages: (Array.isArray(raw.questionImages) && raw.questionImages.length)
+                    ? raw.questionImages.map(normalizeSingleImage).filter(Boolean)
+                    : extractQuestionImages(raw),
                 options: options,
-                optionImages: extractOptionImages(raw),
+                optionImages: (raw.optionImages && !Array.isArray(raw.optionImages)) ? raw.optionImages : extractOptionImages(raw),
+                correctIndex: (typeof raw.correctIndex === 'number') ? raw.correctIndex : undefined,
                 correctAnswer: correctAnswer,
-                explanation: raw.explanation || raw.explanationText || ''
+                explanation: raw.explanation || raw.explanationText || '',
+                explanationImage: raw.explanationImage || null,
+                passage: raw.passage || '',
+                section: raw.section || ''
             };
         }
 
@@ -1394,11 +1754,25 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
 
-        const ALL_SUBJECTS = [
-            'Mathematics', 'English', 'Physics', 'Chemistry', 'Biology',
-            'Economics', 'Government', 'Literature', 'CRS', 'IRS',
-            'Geography', 'History', 'Commerce', 'Accounting'
-        ];
+        // ---- EVA's own Realtime Database (questions source) ----
+        // Questions come from the SIBAO project's Realtime Database (same source as the SIBAO app).
+        // Auth + student data stay on EVA's own Firebase project above.
+        const SIBAO_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD9hpxtsU-e2b5VjvdhDWztpfPcAaJ3KzU",
+            authDomain: "sibao-jamb-app.firebaseapp.com",
+            databaseURL: "https://sibao-jamb-app-default-rtdb.firebaseio.com",
+            projectId: "sibao-jamb-app",
+            storageBucket: "sibao-jamb-app.firebasestorage.app",
+            messagingSenderId: "691306452659",
+            appId: "1:691306452659:web:b41d29b1771668c49042c6"
+        };
+        const sibaoApp = firebase.initializeApp(SIBAO_FIREBASE_CONFIG, 'sibao');
+        const rtdb = sibaoApp.database();
+        const QUESTIONS_PATH = 'jamb_questions';
+
+        // Filled from the Realtime Database after login (never hard-coded)
+        const ALL_SUBJECTS = [];
+        let questionsDbState = 'loading'; // loading | ready | error
 
         const QUESTION_COUNTS = [10, 20, 30, 40, 50, 60];
         const TIME_OPTIONS = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120];
@@ -1453,7 +1827,8 @@
             };
             const toast = document.createElement('div');
             toast.className = 'toast ' + type;
-            toast.innerHTML = '<span class="toast-icon"><i class="' + (icons[type] || icons.info) + '"></i></span><span class="toast-message">' + message + '</span><span class="toast-close" onclick="this.parentElement.remove()">&times;</span>';
+            toast.innerHTML = '<span class="toast-icon"><i class="' + (icons[type] || icons.info) + '"></i></span><span class="toast-message"></span><span class="toast-close" onclick="this.parentElement.remove()">&times;</span>';
+            toast.querySelector('.toast-message').textContent = message;
             container.appendChild(toast);
             setTimeout(function() {
                 if (toast.parentElement) toast.remove();
@@ -1642,7 +2017,7 @@
                 cancelText: 'Stay'
             });
             if (confirmed) {
-                try { await auth.signOut(); showToast('Logged out', 'success'); }
+                try { loadedProfileUid = null; await auth.signOut(); showToast('Logged out', 'success'); }
                 catch (err) { showToast('Error: ' + err.message, 'error'); }
             }
         }
@@ -1662,7 +2037,12 @@
             if (page === 'announcements') loadAnnouncements();
         }
 
+        function escHtml(v) { return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        let loadedProfileUid = null;
         async function loadStudentProfile(user) {
+            if (loadedProfileUid === user.uid && document.getElementById('dashboard-container').classList.contains('active')) return;
+            loadedProfileUid = user.uid;
+            ensureQuestions(); // usually already started at page load
             try {
                 const doc = await db.collection('studentProfiles').doc(user.uid).get();
                 let profile;
@@ -1690,17 +2070,18 @@
                 welcomeEl.textContent = displayName;
 
                 const statusContainer = document.getElementById('account-status');
-                const status = profile.status || 'active';
+                const status = String(profile.status || 'active');
                 if (status === 'active') {
-                    statusContainer.innerHTML = '<div style="display: flex; align-items: center; gap: 12px; padding: 16px; background: #d1fae5; border-radius: var(--radius-sm);"><i class="fas fa-check-circle" style="font-size: 24px; color: #065f46;"></i><div><div style="font-weight: 600; color: #065f46;">Active ✅</div><div style="font-size: 14px; color: #065f46;">Your account is active.</div></div></div>';
+                    statusContainer.innerHTML = '<span class="chip chip-ok"><i class="fas fa-check-circle"></i> Account active</span>';
                 } else {
-                    statusContainer.innerHTML = '<div style="display: flex; align-items: center; gap: 12px; padding: 16px; background: #fef3c7; border-radius: var(--radius-sm);"><i class="fas fa-clock" style="font-size: 24px; color: #92400e;"></i><div><div style="font-weight: 600; color: #92400e;">' + status.charAt(0).toUpperCase() + status.slice(1) + '</div><div style="font-size: 14px; color: #78350f;">Your account is ' + status + '.</div></div></div>';
+                    statusContainer.innerHTML = '<span class="chip chip-warn"><i class="fas fa-clock"></i> Account ' + escHtml(status) + '</span>';
                 }
+                const g = document.getElementById('dash-greeting');
+                if (g) { const h = new Date().getHours(); g.textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
                 loadStudentCohort(user.uid);
                 loadDashboardStats(user.uid);
                 loadRecentActivity(user.uid);
-                loadAllQuestions();
                 loadQuizzes();
                 loadKnowledgeHub();
                 loadAnnouncements();
@@ -1728,8 +2109,7 @@
         }
 
         async function loadStudentCohort(studentId) {
-            const container = document.getElementById('cohort-display');
-            container.innerHTML = '<div style="display: flex; align-items: center; gap: 16px; padding: 8px 0;"><div style="width: 48px; height: 48px; border-radius: 50%; background: var(--royal-blue-gradient); display: flex; align-items: center; justify-content: center; color: var(--white); font-weight: 700; font-size: 18px;"><i class="fas fa-users"></i></div><div><div style="font-weight: 600; font-size: 18px; color: var(--royal-blue);">EVA UTME 2027</div><div style="font-size: 14px; color: var(--gray-500);">Your current cohort</div><div style="font-size: 12px; color: var(--gray-400); margin-top: 4px;"><span class="status-badge active" style="font-size: 10px;">Active</span></div></div></div>';
+            document.getElementById('cohort-display').innerHTML = '<span class="chip chip-light"><i class="fas fa-users"></i> EVA UTME 2027</span>';
         }
 
         async function loadDashboardStats(studentId) {
@@ -1750,50 +2130,335 @@
                 document.getElementById('stat-score').textContent = (avgScore || 0) + '%';
                 document.getElementById('stat-questions').textContent = totalQuestions || '0';
                 document.getElementById('stat-best').textContent = (bestScore || 0) + '%';
+                document.getElementById('stat-score-bar').style.width = Math.min(100, avgScore || 0) + '%';
             } catch (err) {}
         }
 
-        async function loadRecentActivity(studentId) {
+        function attemptMillis(d) {
+            const t = d.completedAt || d.createdAt;
+            if (!t) return Date.now();
+            if (t.toMillis) return t.toMillis();
+            const n = new Date(t).getTime();
+            return isNaN(n) ? 0 : n;
+        }
+        function attemptDate(d) {
+            const t = d.completedAt || d.createdAt;
+            if (!t) return 'Recently';
+            try { return (t.toDate ? t.toDate() : new Date(t)).toLocaleDateString(); } catch (e) { return 'Recently'; }
+        }
+        // orderBy + where needs a composite index; if it is missing we fall back to sorting here
+        async function fetchAttempts(studentId, max) {
+            let snap;
             try {
-                const container = document.getElementById('recent-activity');
-                const attempts = await db.collection('quizAttempts').where('studentId', '==', studentId).orderBy('completedAt', 'desc').limit(5).get();
-                if (attempts.empty) {
+                snap = await db.collection('quizAttempts').where('studentId', '==', studentId).orderBy('completedAt', 'desc').limit(max).get();
+            } catch (e) {
+                console.warn('Indexed query failed, falling back:', e.message);
+                snap = await db.collection('quizAttempts').where('studentId', '==', studentId).get();
+            }
+            const rows = [];
+            snap.forEach(function(d) { rows.push({ id: d.id, data: d.data() }); });
+            rows.sort(function(a, b) { return attemptMillis(b.data) - attemptMillis(a.data); });
+            return rows.slice(0, max);
+        }
+
+        async function loadRecentActivity(studentId) {
+            const container = document.getElementById('recent-activity');
+            try {
+                const rows = await fetchAttempts(studentId, 5);
+                if (rows.length === 0) {
                     container.innerHTML = '<div class="empty-state"><i class="fas fa-clock"></i><h3>No recent activity</h3><p>Start practicing to see progress</p></div>';
                     return;
                 }
-                let html = '<div style="display: flex; flex-direction: column; gap: 12px;">';
-                attempts.forEach(function(doc) {
-                    const data = doc.data();
-                    const type = data.isPractice ? 'Practice' : 'Quiz';
-                    html += '<div style="display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--gray-100);"><div style="width: 40px; height: 40px; border-radius: 50%; background: var(--gray-100); display: flex; align-items: center; justify-content: center;"><i class="fas ' + (data.isPractice ? 'fa-pencil-alt' : 'fa-check-circle') + '" style="color: ' + (data.score >= 70 ? 'var(--success)' : 'var(--warning)') + ';"></i></div><div style="flex: 1;"><div style="font-weight: 500; font-size: 14px;">' + (data.quizName || 'Session') + ' <span style="font-size: 11px; color: var(--gray-400);">(' + type + ')</span></div><div style="font-size: 13px; color: var(--gray-500);">Score: ' + (data.score || 0) + '% (' + (data.correct || 0) + '/' + (data.totalQuestions || 0) + ')</div></div><div style="font-size: 12px; color: var(--gray-400);">' + (data.completedAt ? new Date(data.completedAt.toDate()).toLocaleDateString() : 'Recently') + '</div></div>';
+                let html = '<div class="activity-list">';
+                rows.forEach(function(r) {
+                    const data = r.data;
+                    const score = data.score || 0;
+                    const tone = score >= 70 ? 'ok' : score >= 50 ? 'mid' : 'low';
+                    html += '<div class="activity-item"><div class="activity-icon ' + tone + '"><i class="fas ' + (data.isPractice ? 'fa-pencil-alt' : 'fa-clipboard-check') + '"></i></div><div class="activity-info"><div class="activity-title">' + escHtml(data.quizName || 'Session') + ' <span class="activity-tag">' + (data.isPractice ? 'Practice' : 'Quiz') + '</span></div><div class="activity-sub">' + (data.correct || 0) + '/' + (data.totalQuestions || 0) + ' correct &middot; ' + attemptDate(data) + '</div></div><div class="activity-score ' + tone + '">' + score + '%</div></div>';
                 });
                 html += '</div>';
                 container.innerHTML = html;
-            } catch (err) {}
+            } catch (err) { console.error(err); }
         }
 
         // ========================================
         // LOAD ALL QUESTIONS — uses normalizeQuestion
         // ========================================
-        async function loadAllQuestions() {
-            try {
-                let snapshot;
-                try {
-                    snapshot = await db.collection('questions').where('publicationStatus', '==', 'published').limit(500).get();
-                } catch (err) {
-                    snapshot = await db.collection('questions').limit(500).get();
-                }
-                APP_STATE.allQuestions = [];
-                snapshot.forEach(function(doc) {
-                    const data = doc.data();
-                    APP_STATE.allQuestions.push(normalizeQuestion(Object.assign({ id: doc.id }, data)));
-                });
-                if (APP_STATE.allQuestions.length === 0) addMockQuestions();
-                console.log('📸 Loaded ' + APP_STATE.allQuestions.length + ' questions. Sample:', APP_STATE.allQuestions[0]);
-            } catch (err) {
-                console.error('Error loading questions:', err);
-                addMockQuestions();
+        // ---- image helpers -------------------------------------------------
+        function escAttr(v) { return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+        function isUrlLike(u) { return typeof u === 'string' && (/^(https?:)?\/\//i.test(u) || u.indexOf('data:image') === 0 || u.charAt(0) === '/'); }
+        function pickImgUrl(v) {
+            if (!v) return '';
+            if (typeof v === 'string') return v.trim();
+            if (typeof v === 'object') return String(v.secureUrl || v.url || v.downloadURL || v.src || '').trim();
+            return '';
+        }
+        // Collects every image URL out of a string / array / {url} / {urls:[]} / {a:url,b:url} value
+        function collectUrls(v, out) {
+            if (!v) return out;
+            if (Array.isArray(v)) { v.forEach(function(x) { collectUrls(x, out); }); return out; }
+            if (typeof v === 'object' && !(v.url || v.secureUrl || v.downloadURL || v.src)) {
+                if (v.urls) collectUrls(v.urls, out);
+                else Object.keys(v).forEach(function(k) { collectUrls(v[k], out); });
+                return out;
             }
+            const u = pickImgUrl(v);
+            if (isUrlLike(u)) out.push(u);
+            return out;
+        }
+        function imgHtml(url, cls) {
+            return '<img class="zoomable ' + (cls || '') + '" src="' + escAttr(url) + '" data-full="' + escAttr(url) + '" alt="Image" loading="lazy" onerror="imgFailed(this)" />';
+        }
+        function imgFailed(el) {
+            const a = document.createElement('a');
+            a.className = 'img-failed';
+            a.href = el.getAttribute('data-full') || '#';
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.textContent = 'Image could not load - tap to open';
+            if (el.parentNode) el.parentNode.replaceChild(a, el);
+        }
+        function getCorrectIndex(q) {
+            if (!q || !q.options) return -1;
+            if (typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.correctIndex < q.options.length) return q.correctIndex;
+            return q.options.indexOf(q.correctAnswer);
+        }
+        function getOptImgs(q, i) {
+            const v = q && q.optionImages ? q.optionImages[i] : null;
+            if (!v) return [];
+            return (Array.isArray(v) ? v : [v]).filter(function(x) { return typeof x === 'string' && x; });
+        }
+
+        // Converts a jamb_questions record (option_a..option_e, answer letter,
+        // image_url, option_images{a..e}) into the shape EVA's CBT engine expects.
+        function convertSibaoQuestion(id, q) {
+            q = q || {};
+            const letters = ['a', 'b', 'c', 'd', 'e'];
+            const options = [];
+            const optionImages = {};
+            const letterToIdx = {};
+            letters.forEach(function(letter, pos) {
+                const val = q['option_' + letter];
+                const text = (val !== undefined && val !== null) ? String(val).trim() : '';
+                const upper = letter.toUpperCase();
+                const imgs = [];
+                const oi = q.option_images || q.optionImages || null;
+                if (oi) {
+                    if (Array.isArray(oi)) collectUrls(oi[pos], imgs);
+                    else { collectUrls(oi[letter], imgs); collectUrls(oi[upper], imgs); }
+                }
+                collectUrls(q['option_' + letter + '_image'], imgs);
+                collectUrls(q['option_' + letter + '_image_url'], imgs);
+                collectUrls(q['option_image_' + letter], imgs);
+                collectUrls(q['image_' + letter], imgs);
+                const uniq = imgs.filter(function(u, k) { return imgs.indexOf(u) === k; });
+                // keep image-only options too (text may be empty)
+                if (text || uniq.length) {
+                    const idx = options.length;
+                    options.push(text);
+                    letterToIdx[letter] = idx;
+                    if (uniq.length) optionImages[idx] = uniq;
+                }
+            });
+
+            let correctIndex = -1;
+            const rawAns = String(q.answer === undefined || q.answer === null ? '' : q.answer).trim();
+            if (/^[a-eA-E][\.\)]?$/.test(rawAns)) {
+                const li = rawAns.charAt(0).toLowerCase();
+                if (letterToIdx[li] !== undefined) correctIndex = letterToIdx[li];
+            } else if (rawAns) {
+                correctIndex = options.indexOf(rawAns);
+            }
+            const correctAnswer = correctIndex >= 0 ? options[correctIndex] : '';
+
+            let sectionText = q.section || q.instruction || '';
+            const questionText = q.question || '';
+            const safeName = function(v) { return String(v).replace(/['"`\\]/g, '\u2019').trim(); };
+            const subjectName = safeName(q.subject || 'General') || 'General';
+            if (subjectName.toLowerCase().indexOf('math') > -1 && String(sectionText).trim() === String(questionText).trim()) {
+                sectionText = '';
+            }
+
+            // question images: scan EVERY image-like field on the record (not just image_url),
+            // skipping option/explanation fields which are handled separately
+            const qUrls = [];
+            const imgish = {};
+            Object.keys(q).forEach(function(k) {
+                if (/^options?$|^option_|^choices$|explanation/i.test(k)) return;
+                if (!/img|image|pic|photo|diagram|figure|graph|chart|table|media|src|url|link/i.test(k)) return;
+                const v = q[k];
+                try { imgish[k] = (typeof v === 'string' ? v : JSON.stringify(v)).slice(0, 90); } catch (e) {}
+                collectUrls(v, qUrls);
+            });
+            const questionImages = qUrls.filter(function(u, k) { return qUrls.indexOf(u) === k; }).map(function(u) { return { secureUrl: u }; });
+
+            return {
+                id: id,
+                subject: subjectName,
+                topic: safeName(q.topic || 'General') || 'General',
+                year: q.year ? String(q.year) : '',
+                difficulty: q.difficulty || 'medium',
+                questionText: questionText,
+                questionImages: questionImages,
+                options: options,
+                optionImages: optionImages,
+                correctAnswer: correctAnswer,
+                correctIndex: correctIndex,
+                explanation: q.explanation || '',
+                explanationImage: q.explanation_image_url || null,
+                passage: q.passage || q.comprehension || q.comprehension_passage || '',
+                section: sectionText
+            };
+        }
+
+        // ---------- tiny IndexedDB cache so subjects appear instantly on repeat visits ----------
+        function idbOpen() {
+            return new Promise(function(res, rej) {
+                const r = indexedDB.open('eva-cache', 1);
+                r.onupgradeneeded = function() { r.result.createObjectStore('kv'); };
+                r.onsuccess = function() { res(r.result); };
+                r.onerror = function() { rej(r.error); };
+            });
+        }
+        async function cacheGet(key) {
+            try {
+                const db = await idbOpen();
+                return await new Promise(function(res) {
+                    const q = db.transaction('kv').objectStore('kv').get(key);
+                    q.onsuccess = function() { res(q.result || null); };
+                    q.onerror = function() { res(null); };
+                });
+            } catch (e) { return null; }
+        }
+        async function cacheSet(key, val) {
+            try {
+                const db = await idbOpen();
+                await new Promise(function(res) {
+                    const tx = db.transaction('kv', 'readwrite');
+                    tx.objectStore('kv').put(val, key);
+                    tx.oncomplete = res; tx.onerror = res; tx.onabort = res;
+                });
+            } catch (e) {}
+        }
+        const QUESTIONS_CACHE_KEY = 'questions-v3';
+
+        // Downloads the question bank. A plain compressed HTTP request is much faster than the
+        // realtime socket for one big read; the SDK is the fallback.
+        async function fetchQuestionsRaw() {
+            try {
+                const ctrl = new AbortController();
+                const timer = setTimeout(function() { ctrl.abort(); }, 30000);
+                try {
+                    const r = await fetch(SIBAO_FIREBASE_CONFIG.databaseURL + '/' + QUESTIONS_PATH + '.json', { signal: ctrl.signal });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return await r.json();
+                } finally { clearTimeout(timer); }
+            } catch (restErr) {
+                console.warn('Direct download failed, using SDK:', restErr && restErr.message);
+                const snap = await rtdb.ref(QUESTIONS_PATH).once('value');
+                return snap.val();
+            }
+        }
+
+        function convertAllQuestions(raw) {
+            // Numeric keys (51, 52, ...) can come back as an array with null holes, so handle both shapes
+            const entries = [];
+            if (Array.isArray(raw)) {
+                raw.forEach(function(q, i) { if (q) entries.push([String(i), q]); });
+            } else if (raw && typeof raw === 'object') {
+                Object.keys(raw).forEach(function(k) { if (raw[k]) entries.push([k, raw[k]]); });
+            }
+            const list = [];
+            entries.forEach(function(e) {
+                const conv = convertSibaoQuestion(e[0], e[1]);
+                if (conv.questionText && conv.options.length > 0) list.push(conv);
+            });
+            // guard against one placeholder image stuck on many unrelated questions
+            const use = {};
+            list.forEach(function(q) {
+                (q.questionImages || []).forEach(function(im) {
+                    if (!im || !im.secureUrl) return;
+                    const u = use[im.secureUrl] || (use[im.secureUrl] = { n: 0, subjects: {} });
+                    u.n++; u.subjects[q.subject] = 1;
+                });
+            });
+            const bad = {};
+            Object.keys(use).forEach(function(url) {
+                if (use[url].n >= 20 && Object.keys(use[url].subjects).length >= 2) bad[url] = true;
+            });
+            if (Object.keys(bad).length) {
+                list.forEach(function(q) { q.questionImages = (q.questionImages || []).filter(function(im) { return !(im && bad[im.secureUrl]); }); });
+            }
+            return list;
+        }
+
+        function applyQuestions(list) {
+            APP_STATE.allQuestions = list;
+            const subjectCounts = {};
+            list.forEach(function(q) { subjectCounts[q.subject] = (subjectCounts[q.subject] || 0) + 1; });
+            const dbSubjects = Object.keys(subjectCounts).sort();
+            if (dbSubjects.length > 0) {
+                ALL_SUBJECTS.length = 0;
+                dbSubjects.forEach(function(sub) { ALL_SUBJECTS.push(sub); });
+                APP_STATE.selectedSubjects = APP_STATE.selectedSubjects.filter(function(sub) { return ALL_SUBJECTS.indexOf(sub) > -1; });
+            }
+            questionsDbState = 'ready';
+            try { renderPracticeSetup(); } catch (e) { console.warn('Re-render after load failed', e); }
+        }
+
+        let questionsPromise = null;
+        function ensureQuestions(force) {
+            if (!questionsPromise || force) {
+                questionsPromise = loadAllQuestions().then(function() {
+                    if (questionsDbState === 'error') questionsPromise = null;
+                });
+            }
+            return questionsPromise;
+        }
+        function retryQuestions() {
+            questionsDbState = 'loading';
+            try { renderPracticeSetup(); } catch (e) {}
+            ensureQuestions(true);
+        }
+
+        async function loadAllQuestions() {
+            questionsDbState = 'loading';
+            let usedCache = false;
+            // 1. instant: show what we saved last time
+            const cached = await cacheGet(QUESTIONS_CACHE_KEY);
+            if (cached && Array.isArray(cached.list) && cached.list.length > 0) {
+                usedCache = true;
+                applyQuestions(cached.list);
+            } else {
+                try { renderPracticeSetup(); } catch (e) {}
+            }
+            // 2. fresh copy in the background
+            try {
+                const raw = await fetchQuestionsRaw();
+                const list = convertAllQuestions(raw);
+                applyQuestions(list);
+                if (list.length > 0) cacheSet(QUESTIONS_CACHE_KEY, { savedAt: Date.now(), list: list });
+                if (list.length === 0) showToast('No questions are available right now.', 'warning');
+            } catch (err) {
+                console.error('Error loading questions from Realtime DB:', err);
+                if (usedCache) return; // saved copy is already on screen
+                questionsDbState = 'error';
+                try { renderPracticeSetup(); } catch (e2) {}
+                const em = (err && err.message) ? err.message : String(err);
+                showToast('Could not load questions: ' + em + (/permission|HTTP 401|HTTP 403/i.test(em) ? ' (the question database blocks reads)' : ''), 'error');
+            }
+        }
+        window.addEventListener('online', function() { if (questionsDbState === 'error') retryQuestions(); });
+
+        // Fetch one question by id (cache first, then SIBAO Realtime DB)
+        async function fetchQuestionById(qid) {
+            const cached = APP_STATE.allQuestions.find(function(q) { return q.id === qid; });
+            if (cached) return cached;
+            try {
+                const snap = await rtdb.ref(QUESTIONS_PATH + '/' + qid).once('value');
+                if (snap.exists()) return convertSibaoQuestion(qid, snap.val());
+            } catch (e) { console.error('fetchQuestionById failed:', qid, e); }
+            return null;
         }
 
         function addMockQuestions() {
@@ -1882,14 +2547,22 @@
             return array;
         }
 
-        function shuffleOptionsWithCorrectAnswer(options, correctAnswer) {
-            const optionObjects = options.map(function(opt) {
-                return { text: opt, isCorrect: opt === correctAnswer };
+        function shuffleQuestionOptions(q) {
+            const res = Object.assign({}, q);
+            const joined = q.options.join(' | ').toLowerCase();
+            // "All of the above" style answers depend on position, so leave those alone
+            if (/(all|none|both|neither) of the (above|these|following)|\ball of them\b/.test(joined)) return res;
+            const ci = getCorrectIndex(q);
+            const order = shuffleArray(q.options.map(function(_, i) { return i; }));
+            res.options = order.map(function(oldIdx) { return q.options[oldIdx]; });
+            const oi = {};
+            order.forEach(function(oldIdx, newIdx) {
+                if (q.optionImages && q.optionImages[oldIdx]) oi[newIdx] = q.optionImages[oldIdx];
             });
-            const shuffled = shuffleArray(optionObjects);
-            const shuffledOptions = shuffled.map(function(o) { return o.text; });
-            const newCorrect = (shuffled.find(function(o) { return o.isCorrect; }) || {}).text || correctAnswer;
-            return { options: shuffledOptions, correctAnswer: newCorrect };
+            res.optionImages = oi;
+            res.correctIndex = ci >= 0 ? order.indexOf(ci) : -1;
+            res.correctAnswer = res.correctIndex >= 0 ? res.options[res.correctIndex] : q.correctAnswer;
+            return res;
         }
 
         function renderSubjectSelector() {
@@ -1905,7 +2578,8 @@
                 html += '<button class="add-subject-btn" onclick="openSubjectDropdown()"><i class="fas fa-plus"></i> Add Subject</button>';
                 html += '<button class="clear-all-btn" onclick="clearAllSubjects()">Clear All</button>';
             } else {
-                html = '<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;"><span style="color: var(--gray-400); font-size: 14px;">No subjects selected</span><button class="add-subject-btn" onclick="openSubjectDropdown()"><i class="fas fa-plus"></i> Add Subject</button></div>';
+                const hint = (ALL_SUBJECTS.length === 0 && questionsDbState === 'loading') ? '<i class="fas fa-spinner fa-spin"></i> Getting subjects ready...' : (questionsDbState === 'error' && ALL_SUBJECTS.length === 0 ? 'Could not load subjects' : 'No subjects selected');
+                html = '<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;"><span style="color: var(--gray-400); font-size: 14px;">' + hint + '</span><button class="add-subject-btn" onclick="' + (questionsDbState === 'error' && ALL_SUBJECTS.length === 0 ? 'retryQuestions()' : 'openSubjectDropdown()') + '"><i class="fas ' + (questionsDbState === 'error' && ALL_SUBJECTS.length === 0 ? 'fa-redo' : 'fa-plus') + '"></i> ' + (questionsDbState === 'error' && ALL_SUBJECTS.length === 0 ? 'Try again' : 'Add Subject') + '</button></div>';
             }
             container.innerHTML = html;
         }
@@ -1926,7 +2600,19 @@
             let available = ALL_SUBJECTS.filter(function(s) { return APP_STATE.selectedSubjects.indexOf(s) === -1; });
             if (search) available = available.filter(function(s) { return s.toLowerCase().indexOf(search) > -1; });
             if (available.length === 0) {
-                container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--gray-400);">' + (search ? 'No match' : 'All added') + '</div>';
+                let emptyMsg = search ? 'No match' : 'All added';
+                if (ALL_SUBJECTS.length === 0) {
+                    if (questionsDbState === 'loading') {
+                        container.innerHTML = '<div class="subject-loading"><div class="skel"></div><div class="skel"></div><div class="skel"></div><p><i class="fas fa-spinner fa-spin"></i> Loading subjects...</p></div>';
+                        return;
+                    }
+                    if (questionsDbState === 'error') {
+                        container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--gray-500);"><p style="margin-bottom: 12px;">Could not load subjects.</p><button class="btn btn-primary" onclick="retryQuestions()"><i class="fas fa-redo"></i> Try again</button></div>';
+                        return;
+                    }
+                    emptyMsg = 'No subjects found';
+                }
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--gray-400);">' + emptyMsg + '</div>';
                 return;
             }
             let html = '';
@@ -1943,13 +2629,11 @@
             APP_STATE.subjectSettings[subject] = getDefaultSubjectSettings(subject);
             closeSubjectDropdown();
             renderPracticeSetup();
-            showToast(subject + ' added', 'success');
         }
         function removeSubject(subject) {
             APP_STATE.selectedSubjects = APP_STATE.selectedSubjects.filter(function(s) { return s !== subject; });
             delete APP_STATE.subjectSettings[subject];
             renderPracticeSetup();
-            showToast(subject + ' removed', 'info');
         }
         function clearAllSubjects() {
             if (APP_STATE.selectedSubjects.length === 0) return;
@@ -2169,9 +2853,12 @@
         }
         function calcEquals() {
             try {
-                const result = eval(calcExpression);
-                calcDisplay = result.toString();
-                calcExpression = result.toString();
+                if (!/^[0-9+\-*\/.() ]+$/.test(calcExpression)) throw new Error('bad');
+                const result = Function('"use strict"; return (' + calcExpression + ')')();
+                if (typeof result !== 'number' || !isFinite(result)) throw new Error('bad');
+                const rounded = Math.round(result * 1e10) / 1e10;
+                calcDisplay = String(rounded);
+                calcExpression = String(rounded);
                 document.getElementById('calc-display').textContent = calcDisplay;
             } catch (e) {
                 document.getElementById('calc-display').textContent = 'Error';
@@ -2197,13 +2884,7 @@
                 if (settings.shuffleQuestions !== false) filtered = shuffleArray(filtered);
                 const selected = filtered.slice(0, count);
                 const processed = selected.map(function(q) {
-                    let result = Object.assign({}, q);
-                    if (settings.shuffleOptions !== false) {
-                        const sh = shuffleOptionsWithCorrectAnswer(q.options, q.correctAnswer);
-                        result.options = sh.options;
-                        result.correctAnswer = sh.correctAnswer;
-                    }
-                    return result;
+                    return settings.shuffleOptions !== false ? shuffleQuestionOptions(q) : Object.assign({}, q);
                 });
                 const startIdx = allQuestions.length;
                 allQuestions = allQuestions.concat(processed);
@@ -2265,24 +2946,16 @@
             document.body.style.overflow = 'hidden';
             document.getElementById('cbt-subject').textContent = CBT_STATE.subject;
             document.getElementById('cbt-subject-display').textContent = CBT_STATE.subject || 'General';
-            document.getElementById('cbt-year-display').textContent = CBT_STATE.year || '2025';
+            document.getElementById('cbt-year-display').textContent = CBT_STATE.year || '';
             document.getElementById('cbt-total-num').textContent = CBT_STATE.questions.length;
             renderSubjectSwitcher();
 
+            document.getElementById('cbt-timer').style.display = CBT_STATE.timeLimit > 0 ? '' : 'none';
+            if (CBT_STATE.timer) { clearInterval(CBT_STATE.timer); CBT_STATE.timer = null; }
             if (CBT_STATE.timeLimit > 0) {
+                CBT_STATE.deadline = Date.now() + CBT_STATE.timeLimit * 60000;
                 updateTimerDisplay();
-                if (CBT_STATE.timer) clearInterval(CBT_STATE.timer);
-                CBT_STATE.timer = setInterval(function() {
-                    CBT_STATE.timeRemaining--;
-                    updateTimerDisplay();
-                    if (CBT_STATE.timeRemaining <= 0) {
-                        clearInterval(CBT_STATE.timer);
-                        CBT_STATE.timer = null;
-                        showToast('⏰ Time up! Auto-submitting...', 'warning');
-                        CBT_STATE.isAutoSubmitted = true;
-                        finalizeExam();
-                    }
-                }, 1000);
+                CBT_STATE.timer = setInterval(timerTick, 1000);
             }
 
             renderQuestion();
@@ -2291,6 +2964,26 @@
             updateNavBadge();
             updateFooterStats();
         }
+
+        function timerTick() {
+            if (!CBT_STATE.timer || CBT_STATE.isFinished) return;
+            CBT_STATE.timeRemaining = Math.max(0, Math.ceil((CBT_STATE.deadline - Date.now()) / 1000));
+            updateTimerDisplay();
+            if (CBT_STATE.timeRemaining <= 0) {
+                clearInterval(CBT_STATE.timer);
+                CBT_STATE.timer = null;
+                showToast('Time is up - submitting your exam...', 'warning');
+                CBT_STATE.isAutoSubmitted = true;
+                finalizeExam();
+            }
+        }
+        document.addEventListener('visibilitychange', function() { if (!document.hidden) timerTick(); });
+        window.addEventListener('beforeunload', function(e) {
+            if (CBT_STATE.questionsLoaded && !CBT_STATE.isFinished && document.getElementById('cbt-container').classList.contains('active')) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
 
         function renderSubjectSwitcher() {
             const container = document.getElementById('cbt-subject-switcher');
@@ -2351,76 +3044,74 @@
             const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             const selected = CBT_STATE.answers[index];
             const isReview = CBT_STATE.isReviewMode;
+            const ci = getCorrectIndex(q);
             const questionSubject = (CBT_STATE.questionSubjects && CBT_STATE.questionSubjects[index]) || q.subject || 'General';
 
             document.getElementById('cbt-current-num').textContent = index + 1;
+            const yearEl = document.getElementById('cbt-year-display');
+            yearEl.textContent = q.year || '';
+            const sepEl = yearEl.previousElementSibling;
+            if (sepEl) sepEl.style.display = q.year ? '' : 'none';
             document.getElementById('cbt-subject-display').textContent = questionSubject;
 
-            let html = '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;"><span style="font-size: 12px; font-weight: 600; color: var(--royal-blue); background: #e8eaf6; padding: 2px 12px; border-radius: 12px;">' + questionSubject + '</span></div>';
+            let html = '<div class="q-wrap">';
+            html += '<div class="q-badge-row"><span class="q-subject-badge">' + questionSubject + '</span>' + (q.year ? '<span class="q-year-badge">' + q.year + '</span>' : '') + '</div>';
+            if (q.passage) html += '<div class="q-passage">' + q.passage + '</div>';
+            if (q.section) html += '<div class="q-section">' + q.section + '</div>';
             html += '<div class="question-text">' + (q.questionText || 'Question text not available') + '</div>';
 
-            // QUESTION IMAGES
-            const qImgs = q.questionImages || [];
-            if (qImgs.length > 0) {
-                html += '<div class="question-image">';
-                qImgs.forEach(function(img) {
-                    if (img && img.secureUrl) {
-                        html += '<img src="' + img.secureUrl + '" alt="Question image" loading="lazy" onclick="openLightbox(\'' + img.secureUrl.replace(/'/g, "\\'") + '\')" onerror="this.style.display=\'none\';" />';
-                    }
+            // Each question shows only ITS OWN images
+            const qUrls = (q.questionImages || []).map(function(i) { return i && i.secureUrl; }).filter(Boolean);
+            if (qUrls.length > 0) {
+                html += '<div class="q-images' + (qUrls.length > 1 ? ' multi' : '') + '">';
+                qUrls.forEach(function(url, n) {
+                    html += '<figure class="q-figure">' + imgHtml(url, 'q-img') + (qUrls.length > 1 ? '<figcaption>Figure ' + (n + 1) + '</figcaption>' : '<figcaption>Tap image to enlarge</figcaption>') + '</figure>';
                 });
                 html += '</div>';
             }
 
+            if (qUrls.length === 0 && /(diagram|figure|table|graph|chart|picture|image|map)s?\b.{0,20}\b(above|below|shown)|\bin the (diagram|figure|table|graph)|\bthe (diagram|figure|table|graph)\b/i.test(q.questionText || '')) {
+                html += '<div class="img-missing"><i class="fas fa-image"></i> The image for this question is unavailable right now.</div>';
+            }
             html += '<div class="options">';
             q.options.forEach(function(opt, i) {
                 let cls = 'option';
                 let checkMark = '';
+                const optImgs = getOptImgs(q, i);
                 let optionImgHtml = '';
-
-                // OPTION IMAGES — look up by optionIndex
-                const optImgs = (q.optionImages && q.optionImages[i]) ? q.optionImages[i] : [];
                 if (optImgs.length > 0) {
-                    optionImgHtml = '<div class="option-image">';
-                    optImgs.forEach(function(url) {
-                        optionImgHtml += '<img src="' + url + '" alt="Option image" loading="lazy" onclick="event.stopPropagation(); openLightbox(\'' + url.replace(/'/g, "\\'") + '\')" onerror="this.style.display=\'none\';" />';
-                    });
-                    optionImgHtml += '</div>';
+                    optionImgHtml = '<div class="option-image">' + optImgs.map(function(u) { return imgHtml(u, 'opt-img'); }).join('') + '</div>';
                 }
-
                 if (isReview) {
                     cls += ' disabled';
                     if (selected === i) {
-                        if (opt === q.correctAnswer) { cls += ' correct'; checkMark = '<i class="fas fa-check"></i>'; }
+                        if (i === ci) { cls += ' correct'; checkMark = '<i class="fas fa-check"></i>'; }
                         else { cls += ' wrong'; checkMark = '<i class="fas fa-times"></i>'; }
-                    } else if (opt === q.correctAnswer) {
+                    } else if (i === ci) {
                         cls += ' correct'; checkMark = '<i class="fas fa-check"></i>';
                     }
-                } else {
-                    if (selected === i) { cls += ' selected'; checkMark = '<i class="fas fa-check"></i>'; }
+                } else if (selected === i) {
+                    cls += ' selected'; checkMark = '<i class="fas fa-check"></i>';
                 }
-
-                html += '<div class="' + cls + '" onclick="' + (!isReview ? 'selectOption(' + i + ')' : '') + '"><span class="option-letter">' + letters[i] + '.</span><span class="option-text">' + opt + optionImgHtml + '</span><span class="option-check">' + checkMark + '</span></div>';
+                html += '<div class="' + cls + '" onclick="' + (!isReview ? 'selectOption(' + i + ')' : '') + '"><span class="option-letter">' + letters[i] + '.</span><span class="option-text">' + (opt ? '<span>' + opt + '</span>' : '') + optionImgHtml + '</span><span class="option-check">' + checkMark + '</span></div>';
             });
             html += '</div>';
 
-            if (isReview && q.explanation) {
-                html += '<div class="explanation-box"><div class="exp-label"><i class="fas fa-info-circle"></i> Explanation</div><div class="exp-text">' + q.explanation + '</div></div>';
-            } else if (isReview && !q.explanation) {
-                html += '<div class="explanation-box" style="background: #fef3c7; border-left-color: var(--warning);"><div class="exp-label"><i class="fas fa-info-circle"></i> Correct Answer</div><div class="exp-text">The correct answer is: <strong>' + q.correctAnswer + '</strong></div></div>';
+            if (isReview) {
+                if (q.explanation) {
+                    html += '<div class="explanation-box"><div class="exp-label"><i class="fas fa-info-circle"></i> Explanation</div><div class="exp-text">' + q.explanation + '</div></div>';
+                } else if (ci >= 0) {
+                    html += '<div class="explanation-box" style="background: #fef3c7; border-left-color: var(--warning);"><div class="exp-label"><i class="fas fa-info-circle"></i> Correct Answer</div><div class="exp-text">The correct answer is: <strong>' + letters[ci] + '. ' + (q.options[ci] || '') + '</strong></div></div>';
+                }
             }
 
             const isLast = index === total - 1;
             const isFirst = index === 0;
-            let allCompleted = true;
-            for (const s in CBT_STATE.subjectCompletion) {
-                if (!CBT_STATE.subjectCompletion[s]) { allCompleted = false; break; }
-            }
-
             html += '<div class="question-nav-buttons">';
             html += '<button class="btn-nav btn-prev" onclick="prevQuestion()"' + (isFirst ? ' disabled' : '') + '><i class="fas fa-chevron-left"></i> Previous</button>';
-            html += '<button class="btn-nav btn-next" onclick="nextQuestion()"' + (isLast && allCompleted ? ' disabled' : '') + '>' + (isLast && allCompleted ? 'Submit' : 'Next') + ' <i class="fas fa-chevron-right"></i></button>';
-            if (isLast && allCompleted) html += '<button class="btn-nav btn-submit" onclick="submitExam()"><i class="fas fa-check"></i> Submit Exam</button>';
-            html += '</div>';
+            if (!isLast) html += '<button class="btn-nav btn-next" onclick="nextQuestion()">Next <i class="fas fa-chevron-right"></i></button>';
+            else if (!isReview) html += '<button class="btn-nav btn-submit" onclick="submitExam()"><i class="fas fa-check"></i> Submit Exam</button>';
+            html += '</div></div>';
 
             document.getElementById('cbt-question-content').innerHTML = html;
             updateNavButtons();
@@ -2434,26 +3125,14 @@
         function selectOption(index) {
             if (CBT_STATE.isReviewMode || CBT_STATE.isFinished) return;
             const qIdx = CBT_STATE.currentIndex;
-            CBT_STATE.answers[qIdx] = index;
+            // tapping the chosen option again clears it
+            if (CBT_STATE.answers[qIdx] === index) delete CBT_STATE.answers[qIdx];
+            else CBT_STATE.answers[qIdx] = index;
             updateSubjectCompletion();
-            renderSubjectSwitcher();
-            updateNavBadge();
-            updateFooterStats();
-            updateQuestionGrid();
-            const total = CBT_STATE.questions.length;
-            if (qIdx < total - 1) {
-                const currentSubject = getCurrentQuestionSubject();
-                const ranges = CBT_STATE.subjectRanges;
-                if (ranges && ranges[currentSubject]) {
-                    const range = ranges[currentSubject];
-                    let allAnswered = true;
-                    for (let i = range.start; i < range.end; i++) {
-                        if (CBT_STATE.answers[i] === undefined) { allAnswered = false; break; }
-                    }
-                    if (allAnswered && qIdx < range.end - 1) setTimeout(nextQuestion, 400);
-                }
-            }
+            const el = document.getElementById('cbt-question-content');
+            const top = el ? el.scrollTop : 0;
             renderQuestion();
+            if (el) el.scrollTop = top;
         }
 
         function updateSubjectCompletion() {
@@ -2514,7 +3193,7 @@
         function updateProgress() {
             const total = CBT_STATE.questions.length;
             const index = CBT_STATE.currentIndex;
-            const progress = total > 0 ? ((index) / total) * 100 : 0;
+            const progress = total > 0 ? ((index + 1) / total) * 100 : 0;
             document.getElementById('cbt-progress-fill').style.width = progress + '%';
             document.getElementById('cbt-progress-text').textContent = Math.round(progress) + '%';
         }
@@ -2571,7 +3250,7 @@
                 if (isReview) {
                     const q = CBT_STATE.questions[i];
                     const ans = CBT_STATE.answers[i];
-                    if (ans !== undefined && q.options[ans] === q.correctAnswer) cls += ' correct-review';
+                    if (ans !== undefined && ans === getCorrectIndex(q)) cls += ' correct-review';
                     else if (ans !== undefined) cls += ' wrong-review';
                     else cls += ' unanswered';
                 } else {
@@ -2607,12 +3286,14 @@
 
         function finalizeExam() {
             if (CBT_STATE.isFinished) return;
+            if (popupCallback) popupCallback(false);
+            closeNavSheet();
             if (CBT_STATE.timer) { clearInterval(CBT_STATE.timer); CBT_STATE.timer = null; }
             let correct = 0, wrong = 0;
             CBT_STATE.questions.forEach(function(q, i) {
                 const ans = CBT_STATE.answers[i];
                 if (ans !== undefined) {
-                    if (q.correctAnswer === q.options[ans]) correct++;
+                    if (ans === getCorrectIndex(q)) correct++;
                     else wrong++;
                 }
             });
@@ -2649,11 +3330,14 @@
                         questionText: q.questionText || '',
                         options: q.options || [],
                         correctAnswer: q.correctAnswer || '',
+                        correctIndex: getCorrectIndex(q),
                         subject: q.subject || 'General',
                         topic: q.topic || '',
                         explanation: q.explanation || '',
                         questionImages: q.questionImages || [],
                         optionImages: q.optionImages || {},
+                        passage: q.passage || '',
+                        section: q.section || '',
                         year: q.year || ''
                     };
                 });
@@ -2665,8 +3349,8 @@
                     quizId: CBT_STATE.currentQuizId || null,
                     score: score, correct: correct, wrong: wrong, totalQuestions: total,
                     completedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    answers: CBT_STATE.answers || {},
-                    questions: fullQuestions,
+                    answers: JSON.parse(JSON.stringify(CBT_STATE.answers || {})),
+                    questions: JSON.parse(JSON.stringify(fullQuestions)),
                     questionIds: CBT_STATE.questions.map(function(q) { return q.id || 'unknown'; }),
                     autoSubmitted: CBT_STATE.isAutoSubmitted || false,
                     isPractice: CBT_STATE.isPractice || false,
@@ -2687,9 +3371,34 @@
 
         function showResults(score, correct, wrong, total) {
             document.getElementById('result-score').textContent = score + '%';
+            const ringEl = document.getElementById('result-ring');
+            ringEl.style.setProperty('--p', score);
+            ringEl.style.setProperty('--c', score >= 70 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)');
             document.getElementById('result-correct').textContent = correct;
             document.getElementById('result-wrong').textContent = wrong;
             document.getElementById('result-total').textContent = total;
+
+            const msg = score >= 70 ? 'Excellent work! 🎉' : score >= 50 ? 'Good effort - keep pushing.' : 'Review the corrections and try again.';
+            const subj = {};
+            CBT_STATE.questions.forEach(function(q, i) {
+                const s = (CBT_STATE.questionSubjects && CBT_STATE.questionSubjects[i]) || q.subject || 'General';
+                if (!subj[s]) subj[s] = { c: 0, t: 0 };
+                subj[s].t++;
+                const a = CBT_STATE.answers[i];
+                if (a !== undefined && a === getCorrectIndex(q)) subj[s].c++;
+            });
+            let bd = '<div class="result-message">' + msg + (CBT_STATE.isAutoSubmitted ? ' <em>(auto-submitted when time ran out)</em>' : '') + '</div>';
+            const keys = Object.keys(subj);
+            if (keys.length > 1) {
+                bd += '<div class="result-breakdown">';
+                keys.forEach(function(k) {
+                    const pct = Math.round((subj[k].c / subj[k].t) * 100);
+                    bd += '<div class="rb-row"><div class="rb-top"><span>' + k + '</span><strong>' + subj[k].c + '/' + subj[k].t + ' (' + pct + '%)</strong></div><div class="results-bar"><div class="results-bar-fill" style="width:' + pct + '%"></div></div></div>';
+                });
+                bd += '</div>';
+            }
+            document.getElementById('result-breakdown').innerHTML = bd;
+
             document.getElementById('results-overlay').classList.add('active');
             CBT_STATE.currentIndex = 0;
             renderQuestion();
@@ -2697,137 +3406,155 @@
 
         function closeResults() {
             document.getElementById('results-overlay').classList.remove('active');
-            closeCorrections();
+            window._correctionsData = null;
+            document.getElementById('corrections-overlay').classList.remove('active');
             closeCBT();
             if (currentCBTMode === 'practice') showPage('practice');
             else { showPage('quizzes'); loadQuizzes(); }
         }
 
-        function viewCorrections() {
-            document.getElementById('results-overlay').classList.remove('active');
-            const questions = CBT_STATE.questions || [];
-            const answers = CBT_STATE.answers || {};
-            if (questions.length === 0) { showToast('No corrections available', 'warning'); return; }
-            window._correctionsData = { questions: questions, answers: answers, currentIndex: 0 };
-            correctionIndex = 0;
-            renderCorrection(0);
-            document.getElementById('corrections-overlay').classList.add('active');
+        // ---------------- Corrections (shared by "end of exam" and "Results tab") ----------------
+        let correctionsFrom = 'results';
+
+        function correctionStatus(q, a) {
+            if (a === undefined || a === null) return 'skipped';
+            return a === getCorrectIndex(q) ? 'correct' : 'wrong';
         }
 
-        function renderCorrection(index) {
-            const data = window._correctionsData;
-            if (!data || !data.questions || data.questions.length === 0) {
-                document.getElementById('corrections-content').innerHTML = '<div class="empty-state"><p>No corrections</p></div>';
+        function openCorrections(questions, answers, from) {
+            if (!questions || questions.length === 0) { showToast('No corrections available', 'warning'); return; }
+            correctionsFrom = from || 'results';
+            window._correctionsData = { questions: questions, answers: answers || {}, filter: 'all', order: [], pos: 0 };
+            applyCorrectionFilter();
+            document.getElementById('results-overlay').classList.remove('active');
+            document.getElementById('corrections-overlay').classList.add('active');
+            document.getElementById('corrections-overlay').scrollTop = 0;
+            renderCorrection(0);
+        }
+
+        function applyCorrectionFilter() {
+            const d = window._correctionsData;
+            if (!d) return;
+            d.order = [];
+            d.questions.forEach(function(q, i) {
+                const st = correctionStatus(q, d.answers[i]);
+                if (d.filter === 'all' || d.filter === st) d.order.push(i);
+            });
+            d.pos = 0;
+        }
+
+        function setCorrectionFilter(f) {
+            const d = window._correctionsData;
+            if (!d) return;
+            d.filter = f;
+            applyCorrectionFilter();
+            renderCorrection(0);
+        }
+
+        function viewCorrections() {
+            openCorrections(CBT_STATE.questions, CBT_STATE.answers, 'exam');
+        }
+
+        function renderCorrection(pos) {
+            const d = window._correctionsData;
+            const content = document.getElementById('corrections-content');
+            if (!d) return;
+
+            // filter chips with counts
+            const counts = { all: d.questions.length, wrong: 0, correct: 0, skipped: 0 };
+            d.questions.forEach(function(q, i) { counts[correctionStatus(q, d.answers[i])]++; });
+            const chips = [['all', 'All'], ['wrong', 'Wrong'], ['skipped', 'Skipped'], ['correct', 'Correct']];
+            document.getElementById('correction-filters').innerHTML = chips.map(function(c) {
+                return '<button type="button" class="filter-chip' + (d.filter === c[0] ? ' active' : '') + '" onclick="setCorrectionFilter(\'' + c[0] + '\')">' + c[1] + ' <span>' + counts[c[0]] + '</span></button>';
+            }).join('');
+
+            if (d.order.length === 0) {
+                content.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><h3>Nothing here</h3><p>No questions match this filter.</p></div>';
+                document.getElementById('correction-progress').textContent = '0 of 0';
+                document.getElementById('correction-prev-btn').disabled = true;
+                document.getElementById('correction-next-btn').disabled = true;
                 return;
             }
-            const q = data.questions[index];
-            const userIdx = data.answers[index];
-            const userAnswer = userIdx !== undefined ? q.options[userIdx] : 'Not answered';
-            const isCorrect = userIdx !== undefined && q.options[userIdx] === q.correctAnswer;
-            const subject = q.subject || 'General';
+            d.pos = Math.max(0, Math.min(pos, d.order.length - 1));
+            const index = d.order[d.pos];
+            const q = d.questions[index];
+            const userIdx = d.answers[index];
+            const ci = getCorrectIndex(q);
             const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-            const total = data.questions.length;
-            document.getElementById('correction-progress').textContent = (index + 1) + ' of ' + total;
+            const status = correctionStatus(q, userIdx);
+            const label = status === 'correct' ? '✅ Correct' : status === 'wrong' ? '❌ Incorrect' : '⏭ Skipped';
+            const userText = userIdx === undefined || userIdx === null ? 'Not answered' : (letters[userIdx] + '. ' + (q.options[userIdx] || '(image)'));
+            const corrText = ci >= 0 ? (letters[ci] + '. ' + (q.options[ci] || '(image)')) : 'Not available';
+            document.getElementById('correction-progress').textContent = (d.pos + 1) + ' of ' + d.order.length;
 
-            let html = '<div class="correction-item"><div class="correction-header"><span class="q-info"><span style="background: #e8eaf6; padding: 1px 8px; border-radius: 10px; font-size: 11px; margin-right: 8px;">' + subject + '</span>Question ' + (index + 1) + '</span><span class="q-status ' + (isCorrect ? 'correct' : 'wrong') + '">' + (isCorrect ? '✅ Correct' : '❌ Incorrect') + '</span></div>';
-            html += '<div class="correction-body"><div class="q-text"><strong>Question:</strong> ' + (q.questionText || '') + '</div>';
+            let html = '<div class="correction-item"><div class="correction-header"><span class="q-info"><span class="q-subject-badge" style="margin-right:8px;">' + (q.subject || 'General') + '</span>Question ' + (index + 1) + '</span><span class="q-status ' + (status === 'correct' ? 'correct' : 'wrong') + '">' + label + '</span></div><div class="correction-body">';
+            if (q.passage) html += '<div class="q-passage">' + q.passage + '</div>';
+            if (q.section) html += '<div class="q-section">' + q.section + '</div>';
+            html += '<div class="q-text">' + (q.questionText || '') + '</div>';
 
-            const qImgs = q.questionImages || [];
-            if (qImgs.length > 0) {
-                html += '<div class="q-image">';
-                qImgs.forEach(function(img) {
-                    if (img && img.secureUrl) html += '<img src="' + img.secureUrl + '" alt="Question image" onclick="openLightbox(\'' + img.secureUrl.replace(/'/g, "\\'") + '\')" onerror="this.style.display=\'none\';" />';
-                });
-                html += '</div>';
+            const qUrls = (q.questionImages || []).map(function(i) { return i && (i.secureUrl || pickImgUrl(i)); }).filter(Boolean);
+            if (qUrls.length) {
+                html += '<div class="q-images' + (qUrls.length > 1 ? ' multi' : '') + '">' + qUrls.map(function(u) { return '<figure class="q-figure">' + imgHtml(u, 'q-img') + '</figure>'; }).join('') + '</div>';
             }
 
-            html += '<div class="q-answer-info"><div><span class="label">Your Answer:</span> <span class="user-answer">' + userAnswer + '</span></div><div><span class="label">Correct Answer:</span> <span class="correct-answer">' + q.correctAnswer + '</span></div></div>';
+            html += '<div class="q-answer-info"><div><span class="label">Your answer:</span> <span class="user-answer">' + userText + '</span></div><div><span class="label">Correct answer:</span> <span class="correct-answer">' + corrText + '</span></div></div>';
             html += '<div class="q-options">';
             q.options.forEach(function(opt, i) {
                 let cls = 'opt';
-                let imgHtml = '';
-                const optImgs = (q.optionImages && q.optionImages[i]) ? q.optionImages[i] : [];
-                if (optImgs.length > 0) {
-                    imgHtml = '<div class="opt-image">';
-                    optImgs.forEach(function(url) {
-                        imgHtml += '<img src="' + url + '" alt="Option image" onclick="event.stopPropagation(); openLightbox(\'' + url.replace(/'/g, "\\'") + '\')" onerror="this.style.display=\'none\';" />';
-                    });
-                    imgHtml += '</div>';
-                }
-                if (opt === q.correctAnswer) cls += ' correct-opt';
-                if (i === userIdx && opt !== q.correctAnswer) cls += ' wrong-opt';
+                if (i === ci) cls += ' correct-opt';
+                if (i === userIdx && i !== ci) cls += ' wrong-opt';
                 if (i === userIdx) cls += ' user-opt';
-                html += '<div class="' + cls + '"><span class="opt-letter">' + letters[i] + '.</span> ' + opt + imgHtml + (opt === q.correctAnswer ? ' ✅' : '') + (i === userIdx && opt !== q.correctAnswer ? ' ❌ (Your answer)' : '') + '</div>';
+                const imgs = getOptImgs(q, i);
+                const imgBlock = imgs.length ? '<div class="opt-image">' + imgs.map(function(u) { return imgHtml(u, 'opt-img'); }).join('') + '</div>' : '';
+                html += '<div class="' + cls + '"><span class="opt-letter">' + letters[i] + '.</span> ' + opt + imgBlock + (i === ci ? ' ✅' : '') + (i === userIdx && i !== ci ? ' ❌ (Your answer)' : '') + '</div>';
             });
             html += '</div>';
             if (q.explanation) html += '<div class="q-explanation"><strong>💡 Explanation:</strong> ' + q.explanation + '</div>';
-            else html += '<div class="q-explanation" style="background: #fef3c7; border-left-color: var(--warning);"><strong>Note:</strong> No explanation provided.</div>';
+            else html += '<div class="q-explanation" style="background: #fef3c7;"><strong>Note:</strong> No explanation provided for this question.</div>';
             html += '</div></div>';
-            document.getElementById('corrections-content').innerHTML = html;
-            document.getElementById('correction-prev-btn').disabled = index === 0;
-            document.getElementById('correction-next-btn').disabled = index === total - 1;
+            content.innerHTML = html;
+            document.getElementById('correction-prev-btn').disabled = d.pos === 0;
+            document.getElementById('correction-next-btn').disabled = d.pos === d.order.length - 1;
         }
 
         function correctionPrev() {
-            const data = window._correctionsData;
-            if (data && data.currentIndex > 0) {
-                data.currentIndex--;
-                correctionIndex = data.currentIndex;
-                renderCorrection(data.currentIndex);
-            }
+            const d = window._correctionsData;
+            if (d && d.pos > 0) { renderCorrection(d.pos - 1); document.getElementById('corrections-overlay').scrollTop = 0; }
         }
         function correctionNext() {
-            const data = window._correctionsData;
-            if (data && data.currentIndex < data.questions.length - 1) {
-                data.currentIndex++;
-                correctionIndex = data.currentIndex;
-                renderCorrection(data.currentIndex);
-            }
+            const d = window._correctionsData;
+            if (d && d.pos < d.order.length - 1) { renderCorrection(d.pos + 1); document.getElementById('corrections-overlay').scrollTop = 0; }
         }
         function closeCorrections() {
             document.getElementById('corrections-overlay').classList.remove('active');
             window._correctionsData = null;
+            // came from the end-of-exam screen -> go back to it instead of leaving the user stranded
+            if (correctionsFrom === 'exam' && CBT_STATE.isFinished && document.getElementById('cbt-container').classList.contains('active')) {
+                document.getElementById('results-overlay').classList.add('active');
+            }
         }
 
         async function loadCorrectionsForResult(attemptId) {
+            showToast('Loading corrections...', 'info');
             try {
                 const doc = await db.collection('quizAttempts').doc(attemptId).get();
-                if (!doc.exists) { showToast('Not found', 'error'); return; }
+                if (!doc.exists) { showToast('Attempt not found', 'error'); return; }
                 const data = doc.data();
-                let fullQuestions = [];
                 const answers = data.answers || {};
-
-                if (data.questions && data.questions.length > 0 && typeof data.questions[0] === 'object') {
-                    fullQuestions = data.questions.map(function(q) { return normalizeQuestion(q); });
+                let qs = [];
+                const stored = Array.isArray(data.questions) ? data.questions : [];
+                if (stored.length > 0 && typeof stored[0] === 'object') {
+                    qs = stored.map(function(q) { return normalizeQuestion(q); });
                 } else {
-                    const qids = data.questionIds || data.questions || [];
-                    if (qids.length > 0) {
-                        const proms = qids.map(function(qid) {
-                            if (typeof qid === 'string') return db.collection('questions').doc(qid).get();
-                            return null;
-                        }).filter(function(p) { return p !== null; });
-                        if (proms.length > 0) {
-                            const docs = await Promise.all(proms);
-                            docs.forEach(function(qd) {
-                                if (qd && qd.exists) fullQuestions.push(normalizeQuestion(Object.assign({ id: qd.id }, qd.data())));
-                            });
-                        }
-                    }
+                    const qids = (data.questionIds || stored).filter(function(x) { return typeof x === 'string'; });
+                    const found = await Promise.all(qids.map(function(id) { return fetchQuestionById(id); }));
+                    qs = found.filter(Boolean);
                 }
-                if (fullQuestions.length === 0) { showToast('No question data', 'warning'); return; }
-                CBT_STATE.questions = fullQuestions;
-                CBT_STATE.answers = answers;
-                CBT_STATE.isReviewMode = true;
-                CBT_STATE.isFinished = true;
-                CBT_STATE.questionSubjects = fullQuestions.map(function(q) { return q.subject || 'General'; });
-                CBT_STATE.currentIndex = 0;
-                currentCBTMode = data.isPractice ? 'practice' : 'quiz';
-                window._correctionsData = { questions: fullQuestions, answers: answers, currentIndex: 0 };
-                correctionIndex = 0;
-                renderCorrection(0);
-                document.getElementById('corrections-overlay').classList.add('active');
+                if (qs.length === 0) { showToast('No question data saved for this attempt', 'warning'); return; }
+                openCorrections(qs, answers, 'results');
             } catch (err) {
-                showToast('Error: ' + err.message, 'error');
+                console.error('Corrections error:', err);
+                showToast('Could not load corrections: ' + err.message, 'error');
             }
         }
 
@@ -2860,6 +3587,7 @@
                     snapshot = await db.collection('quizzes').limit(20).get();
                 }
                 if (snapshot.empty) {
+                    document.getElementById('bottom-quiz-badge').textContent = '0';
                     container.innerHTML = '<div class="empty-state"><i class="fas fa-puzzle-piece" style="font-size: 48px; color: var(--gray-300);"></i><h3>No quizzes available</h3><p>Check back later</p></div>';
                     return;
                 }
@@ -2883,7 +3611,8 @@
                     const startDate = quiz.startDate ? (quiz.startDate.toDate ? quiz.startDate.toDate() : new Date(quiz.startDate)) : null;
                     let status = 'active';
                     if (startDate && now < startDate) status = 'upcoming';
-                    html += '<div class="quiz-card"><div class="quiz-header"><div><div class="quiz-title">' + (quiz.name || 'Untitled') + '</div><div class="quiz-meta"><span><i class="fas fa-book"></i> ' + (quiz.subject || 'General') + '</span><span><i class="fas fa-clock"></i> ' + (quiz.timeLimit || 0) + ' min</span><span><i class="fas fa-question-circle"></i> ' + qc + ' questions</span><span class="quiz-status-badge ' + status + '">' + status.toUpperCase() + '</span></div></div><div><button class="btn btn-success" onclick="startQuiz(\'' + quizId + '\')"' + (status === 'upcoming' ? ' disabled' : '') + '><i class="fas fa-play"></i> ' + (status === 'upcoming' ? 'Upcoming' : 'Start') + '</button></div></div></div>';
+                    const qStatusText = status === 'upcoming' ? 'Upcoming' : 'Open';
+                    html += '<div class="quiz-card ' + status + '"><div class="quiz-icon"><i class="fas ' + (status === 'upcoming' ? 'fa-hourglass-half' : 'fa-file-signature') + '"></i></div><div class="quiz-body"><div class="quiz-title">' + escHtml(quiz.name || 'Untitled') + '</div><div class="quiz-meta"><span><i class="fas fa-book"></i> ' + escHtml(quiz.subject || 'General') + '</span><span><i class="fas fa-clock"></i> ' + (quiz.timeLimit || 0) + ' min</span><span><i class="fas fa-question-circle"></i> ' + qc + ' questions</span></div></div><div class="quiz-action"><span class="quiz-status-badge ' + status + '">' + qStatusText + '</span><button class="btn btn-success" onclick="startQuiz(\'' + quizId + '\')"' + (status === 'upcoming' ? ' disabled' : '') + '><i class="fas fa-play"></i> ' + (status === 'upcoming' ? 'Soon' : 'Start') + '</button></div></div>';
                 });
                 document.getElementById('bottom-quiz-badge').textContent = availableCount;
                 if (!hasQuizzes) {
@@ -2927,11 +3656,11 @@
                     });
                 } else {
                     // IDs — fetch from questions collection
-                    const proms = questionData.map(function(qid) { return db.collection('questions').doc(qid).get(); });
-                    const docs = await Promise.all(proms);
-                    docs.forEach(function(qd) {
-                        if (qd.exists) {
-                            const norm = normalizeQuestion(Object.assign({ id: qd.id }, qd.data()));
+                    const proms = questionData.map(function(qid) { return fetchQuestionById(qid); });
+                    const found = await Promise.all(proms);
+                    found.forEach(function(fq) {
+                        if (fq) {
+                            const norm = Object.assign({}, fq);
                             if (!norm.subject) norm.subject = quiz.subject || 'General';
                             if (!norm.year) norm.year = quiz.year || '';
                             finalQuestions.push(norm);
@@ -2955,6 +3684,18 @@
             }
         }
 
+        function filterKnowledge() {
+            const q = document.getElementById('knowledge-search').value.toLowerCase().trim();
+            let shown = 0;
+            document.querySelectorAll('#knowledge-content .knowledge-card').forEach(function(c) {
+                const m = !q || (c.getAttribute('data-search') || '').indexOf(q) > -1;
+                c.style.display = m ? '' : 'none';
+                if (m) shown++;
+            });
+            const e = document.getElementById('knowledge-empty');
+            if (e) e.style.display = (q && shown === 0) ? 'block' : 'none';
+        }
+
         async function loadKnowledgeHub() {
             try {
                 const container = document.getElementById('knowledge-content');
@@ -2973,11 +3714,12 @@
                     else if (fileType.includes('word') || fileType.includes('doc')) { icon = 'fa-file-word'; typeBadge = 'document'; iconColor = '#2563eb'; }
                     else if (fileType.includes('excel') || fileType.includes('sheet') || fileType.includes('csv')) { icon = 'fa-file-excel'; typeBadge = 'excel'; iconColor = '#16a34a'; }
                     else if (fileType.includes('powerpoint') || fileType.includes('ppt')) { icon = 'fa-file-powerpoint'; typeBadge = 'powerpoint'; iconColor = '#dc2626'; }
-                    const fileExt = fileType.split('/').pop() || 'file';
+                    const fileExt = typeBadge === 'pdf' ? 'PDF' : typeBadge === 'document' ? 'DOC' : typeBadge === 'excel' ? 'XLS' : typeBadge === 'powerpoint' ? 'PPT' : typeBadge === 'image' ? 'IMG' : ((fileType.split('/').pop() || 'file').replace(/^vnd\.|^x-/, '').slice(0, 5).toUpperCase());
                     const fileSize = file.fileSize ? (file.fileSize / 1024 / 1024).toFixed(2) + ' MB' : '';
                     let thumb = '';
                     if (fileType.includes('image') && file.fileUrl) thumb = '<img src="' + file.fileUrl + '" alt="" style="width: 100%; max-height: 150px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 12px;" onerror="this.style.display=\'none\';" />';
-                    html += '<div class="knowledge-card"><div class="file-icon"><i class="fas ' + icon + '" style="color: ' + iconColor + '; font-size: 32px;"></i> <span class="file-type-badge ' + typeBadge + '" style="margin-left: 8px;">' + fileExt + '</span></div>' + thumb + '<div class="file-title">' + (file.title || 'Untitled') + '</div><div class="file-meta">' + (file.category || 'General') + ' • ' + fileSize + '</div>' + (file.description ? '<div class="file-description">' + file.description + '</div>' : '') + '<div class="file-actions"><a href="' + file.fileUrl + '" target="_blank" class="btn btn-primary btn-sm"><i class="fas fa-eye"></i> View</a><a href="' + file.fileUrl + '" download class="btn btn-success btn-sm"><i class="fas fa-download"></i> Download</a></div></div>';
+                    const kTitle = file.title || 'Untitled';
+                    html += '<div class="knowledge-card" data-search="' + escHtml((kTitle + ' ' + (file.category || '') + ' ' + (file.description || '')).toLowerCase()) + '"><div class="kc-top"><div class="kc-icon ' + typeBadge + '"><i class="fas ' + icon + '"></i></div><span class="file-type-badge ' + typeBadge + '">' + escHtml(fileExt) + '</span></div>' + thumb + '<div class="file-title">' + escHtml(kTitle) + '</div><div class="file-meta">' + escHtml(file.category || 'General') + (fileSize ? ' &bull; ' + fileSize : '') + '</div>' + (file.description ? '<div class="file-description">' + escHtml(file.description) + '</div>' : '') + '<div class="file-actions"><a href="' + escHtml(file.fileUrl) + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm"><i class="fas fa-eye"></i> View</a><a href="' + escHtml(file.fileUrl) + '" download class="btn btn-outline btn-sm"><i class="fas fa-download"></i> Download</a></div></div>';
                 });
                 html += '</div>';
                 container.innerHTML = html;
@@ -3011,7 +3753,8 @@
                             dateStr = date.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
                         } catch (e) {}
                     }
-                    html += '<div class="announcement-item" style="' + (pc[ann.priority] || pc.normal) + '"><div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;"><div><div class="announcement-title">' + (ann.title || 'Untitled') + '</div><div class="announcement-date">' + dateStr + ' <span class="announcement-badge ' + bc + '">' + (ann.priority ? ann.priority.toUpperCase() : 'NORMAL') + '</span></div></div></div><div class="announcement-body">' + (ann.body || '') + '</div></div>';
+                    const annIcon = ann.priority === 'urgent' ? 'fa-exclamation-triangle' : ann.priority === 'high' ? 'fa-star' : 'fa-bullhorn';
+                    html += '<div class="announcement-item ' + bc + '"><div class="ann-icon ' + bc + '"><i class="fas ' + annIcon + '"></i></div><div class="ann-main"><div class="ann-head"><div class="announcement-title">' + escHtml(ann.title || 'Untitled') + '</div><span class="announcement-badge ' + bc + '">' + (ann.priority ? escHtml(String(ann.priority).toUpperCase()) : 'NORMAL') + '</span></div><div class="announcement-date"><i class="far fa-clock"></i> ' + dateStr + '</div><div class="announcement-body">' + (ann.body || '') + '</div></div></div>';
                 });
                 container.innerHTML = html;
             } catch (err) {
@@ -3020,26 +3763,56 @@
         }
 
         async function loadResults(studentId) {
+            const container = document.getElementById('results-content');
+            if (!studentId) return;
             try {
-                const container = document.getElementById('results-content');
-                const attempts = await db.collection('quizAttempts').where('studentId', '==', studentId).orderBy('completedAt', 'desc').limit(10).get();
-                if (attempts.empty) {
-                    container.innerHTML = '<div class="empty-state"><i class="fas fa-chart-line"></i><h3>No results yet</h3></div>';
+                const rows = await fetchAttempts(studentId, 20);
+                if (rows.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-chart-line"></i><h3>No results yet</h3><p>Complete a practice or quiz to see it here</p></div>';
                     return;
                 }
                 let html = '';
-                attempts.forEach(function(doc) {
-                    const data = doc.data();
-                    const date = data.completedAt ? new Date(data.completedAt.toDate()).toLocaleDateString() : 'Recently';
-                    const color = data.score >= 70 ? 'var(--success)' : data.score >= 50 ? 'var(--warning)' : 'var(--danger)';
+                rows.forEach(function(r) {
+                    const data = r.data;
+                    const score = data.score || 0;
+                    const color = score >= 70 ? 'var(--success)' : score >= 50 ? 'var(--warning)' : 'var(--danger)';
                     const type = data.isPractice ? 'Practice' : 'Quiz';
-                    html += '<div class="card"><div class="card-header"><h3>' + (data.quizName || 'Session') + ' <span style="font-size: 12px; color: var(--gray-400); font-weight: 400;">(' + type + ')</span></h3><span style="font-weight: 700; color: ' + color + '; font-size: 18px;">' + (data.score || 0) + '%</span></div><div class="card-body"><div style="display: flex; gap: 24px; flex-wrap: wrap;"><div><span style="color: var(--gray-500);">Date:</span> ' + date + '</div><div><span style="color: var(--gray-500);">Correct:</span> ' + (data.correct || 0) + '</div><div><span style="color: var(--gray-500);">Wrong:</span> ' + (data.wrong || 0) + '</div><div><span style="color: var(--gray-500);">Total:</span> ' + (data.totalQuestions || 0) + '</div></div><div style="margin-top: 12px;"><div class="progress-bar"><div class="progress-fill" style="width: ' + (data.score || 0) + '%;"></div></div></div><div style="margin-top: 12px;"><button class="btn btn-outline btn-sm" onclick="loadCorrectionsForResult(\'' + doc.id + '\')"><i class="fas fa-eye"></i> View Corrections</button></div></div></div>';
+                    html += '<div class="result-row"><div class="score-ring" style="--p:' + Math.min(100, score) + '; --c:' + color + ';"><span>' + score + '%</span></div><div class="rr-info"><div class="rr-title">' + escHtml(data.quizName || 'Session') + ' <span class="result-type">' + type + '</span></div><div class="rr-sub"><i class="far fa-calendar"></i> ' + attemptDate(data) + '</div><div class="rr-stats"><span class="ok"><i class="fas fa-check"></i> ' + (data.correct || 0) + ' correct</span><span class="bad"><i class="fas fa-times"></i> ' + (data.wrong || 0) + ' wrong</span><span><i class="fas fa-list"></i> ' + (data.totalQuestions || 0) + ' total</span></div></div><button type="button" class="btn btn-primary" onclick="loadCorrectionsForResult(\'' + r.id + '\')"><i class="fas fa-eye"></i> Corrections</button></div>';
                 });
                 container.innerHTML = html;
             } catch (err) {
-                document.getElementById('results-content').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle" style="color: var(--danger);"></i><h3>Error loading</h3><p>' + err.message + '</p></div>';
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle" style="color: var(--danger);"></i><h3>Error loading</h3><p>' + err.message + '</p></div>';
             }
         }
+
+        // tap any question/option image to enlarge it (works for every image, no inline quoting issues)
+        document.addEventListener('click', function(e) {
+            const t = e.target;
+            if (t && t.classList && t.classList.contains('zoomable')) {
+                e.stopPropagation();
+                e.preventDefault();
+                openLightbox(t.getAttribute('data-full') || t.src);
+            }
+        }, true);
+
+        // keyboard shortcuts in the exam: A-E to answer, arrows / N / P to move
+        document.addEventListener('keydown', function(e) {
+            if (!document.getElementById('cbt-container').classList.contains('active')) return;
+            if (document.getElementById('custom-popup').classList.contains('active')) return;
+            if (document.getElementById('results-overlay').classList.contains('active')) return;
+            if (document.getElementById('corrections-overlay').classList.contains('active')) return;
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key.toLowerCase();
+            if (k === 'arrowright' || k === 'n') nextQuestion();
+            else if (k === 'arrowleft' || k === 'p') prevQuestion();
+            else if (/^[a-e]$/.test(k)) {
+                const q = CBT_STATE.questions[CBT_STATE.currentIndex];
+                const i = k.charCodeAt(0) - 97;
+                if (q && i < q.options.length) selectOption(i);
+            }
+        });
 
         auth.onAuthStateChanged(async function(user) {
             document.getElementById('loading-overlay').classList.remove('active');
@@ -3054,7 +3827,13 @@
                         showLogin();
                         document.getElementById('verification-notice').classList.add('visible');
                         document.getElementById('login-email').value = user.email;
-                    } catch (err) {}
+                    } catch (err) {
+                        try { await auth.signOut(); } catch (e2) {}
+                        document.getElementById('auth-container').classList.remove('hidden-auth');
+                        document.getElementById('dashboard-container').classList.remove('active');
+                        showLogin();
+                        document.getElementById('verification-notice').classList.add('visible');
+                    }
                     return;
                 }
                 document.getElementById('loading-overlay').classList.add('active');
@@ -3068,6 +3847,7 @@
         });
 
         document.addEventListener('DOMContentLoaded', function() {
+            ensureQuestions();
             document.getElementById('auth-container').classList.remove('hidden-auth');
             document.getElementById('dashboard-container').classList.remove('active');
             showLogin();
@@ -3127,6 +3907,8 @@
             window.loadAnnouncements = loadAnnouncements;
             window.openLightbox = openLightbox;
             window.closeLightbox = closeLightbox;
+            window.setCorrectionFilter = setCorrectionFilter;
+            window.imgFailed = imgFailed;
         });
     </script>
 </body>
