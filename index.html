@@ -1877,6 +1877,8 @@
             const messages = {
                 'auth/user-not-found': 'No account found with this email',
                 'auth/wrong-password': 'Incorrect password',
+                'auth/invalid-credential': 'Incorrect email or password',
+                'auth/user-disabled': 'This account has been disabled',
                 'auth/too-many-requests': 'Too many attempts. Please try again later',
                 'auth/email-already-in-use': 'Email already registered',
                 'auth/invalid-email': 'Invalid email address',
@@ -1887,6 +1889,10 @@
             };
             return messages[code] || code || 'An error occurred';
         }
+
+        // While login/register/resend is running we handle the result ourselves,
+        // so the global auth listener must not interfere (this was causing the lost profile + duplicate emails).
+        let authBusy = false;
 
         async function handleLogin(e) {
             e.preventDefault();
@@ -1899,6 +1905,8 @@
             document.getElementById('verification-notice').classList.remove('visible');
             btn.classList.add('loading');
             btn.disabled = true;
+            authBusy = true;
+            let verifiedUser = null;
             try {
                 const userCredential = await auth.signInWithEmailAndPassword(email, password);
                 const user = userCredential.user;
@@ -1907,18 +1915,20 @@
                     document.getElementById('verification-notice').classList.add('visible');
                     errorEl.textContent = 'Please verify your email before logging in.';
                     errorEl.classList.add('visible');
-                    btn.classList.remove('loading');
-                    btn.disabled = false;
-                    return false;
+                } else {
+                    verifiedUser = user;
                 }
-                showToast('Login successful!', 'success');
-                btn.classList.remove('loading');
-                btn.disabled = false;
             } catch (err) {
                 errorEl.textContent = getAuthErrorMessage(err.code);
                 errorEl.classList.add('visible');
-                btn.classList.remove('loading');
-                btn.disabled = false;
+            }
+            authBusy = false;
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            if (verifiedUser) {
+                document.getElementById('loading-overlay').classList.add('active');
+                await loadStudentProfile(verifiedUser);
+                document.getElementById('loading-overlay').classList.remove('active');
             }
             return false;
         }
@@ -1945,28 +1955,71 @@
             }
             btn.classList.add('loading');
             btn.disabled = true;
+            authBusy = true;
+            let created = false;
             try {
                 const userCred = await auth.createUserWithEmailAndPassword(email, password);
                 const user = userCred.user;
-                await user.sendEmailVerification();
+                // 1) save the profile FIRST (while still signed in) so the admin always sees the request
                 await db.collection('studentProfiles').doc(user.uid).set({
                     name: name, email: email, status: 'pending',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
-                showToast('Account created! Please verify your email.', 'success');
+                // 2) then send the verification email (once)
+                try { await user.sendEmailVerification(); } catch (ve) { console.warn('Verification email failed:', ve); }
+                created = true;
                 await auth.signOut();
-                showLogin();
-                document.getElementById('register-form').reset();
             } catch (err) {
-                errorEl.textContent = getAuthErrorMessage(err.code);
-                errorEl.classList.add('visible');
+                if (err.code === 'auth/email-already-in-use') {
+                    const r = await recoverExistingRegistration(name, email, password);
+                    if (r === 'created') created = true;
+                    else { errorEl.textContent = r; errorEl.classList.add('visible'); }
+                } else {
+                    errorEl.textContent = getAuthErrorMessage(err.code) || err.message;
+                    errorEl.classList.add('visible');
+                    try { if (auth.currentUser && !created) await auth.signOut(); } catch (e3) {}
+                }
             }
+            authBusy = false;
             btn.classList.remove('loading');
             btn.disabled = false;
+            if (created) {
+                document.getElementById('register-form').reset();
+                showLogin();
+                await showPopup('Registration received', 'Step 1: open the verification link we sent to your email (check spam too).\nStep 2: wait for an admin to approve your account.\n\nYou can log in once both are done.', { icon: 'success', confirmText: 'OK', showCancel: false });
+            }
             return false;
         }
 
+        // The login account can outlive a deleted student profile. If the person types the SAME password,
+        // we prove they own the account and simply create a fresh pending profile.
+        async function recoverExistingRegistration(name, email, password) {
+            try {
+                const uc = await auth.signInWithEmailAndPassword(email, password);
+                const user = uc.user;
+                const snap = await db.collection('studentProfiles').doc(user.uid).get();
+                if (snap.exists) {
+                    await auth.signOut();
+                    return 'This email is already registered. Please sign in instead (or use Forgot Password).';
+                }
+                await db.collection('studentProfiles').doc(user.uid).set({
+                    name: name, email: email, status: 'pending',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                if (!user.emailVerified) { try { await user.sendEmailVerification(); } catch (ve) {} }
+                await auth.signOut();
+                return 'created';
+            } catch (e) {
+                try { if (auth.currentUser) await auth.signOut(); } catch (e2) {}
+                if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
+                    return 'This email already has an account with a different password. Register with your old password, or tap "Forgot Password" on the sign-in page, set a new one, then register again.';
+                }
+                return getAuthErrorMessage(e.code) || e.message;
+            }
+        }
+
         async function resendVerification() {
+            authBusy = true;
             try {
                 const email = document.getElementById('login-email').value.trim();
                 if (!email) { showToast('Please enter your email first.', 'warning'); return; }
@@ -1979,10 +2032,13 @@
                     showToast('Verification email sent!', 'success');
                     document.getElementById('verification-notice').classList.remove('visible');
                 } else {
-                    showToast('Email already verified.', 'success');
+                    await auth.signOut();
+                    showToast('Email already verified. You can sign in now.', 'success');
                 }
             } catch (err) {
                 showToast('Error: ' + getAuthErrorMessage(err.code), 'error');
+            } finally {
+                authBusy = false;
             }
         }
 
@@ -2009,6 +2065,19 @@
             return false;
         }
 
+        // ---- Median (APK) push: link this phone to the student's ID so the admin can target ACTIVE students only ----
+        function medianPushLogin(uid, tries) {
+            tries = tries || 0;
+            try {
+                if (window.median && median.onesignal && median.onesignal.login) { median.onesignal.login(uid); return; }
+            } catch (e) { console.warn('median login', e); return; }
+            // the Median bridge can load a moment later; try a few times, then give up (normal browser = no bridge)
+            if (tries < 5) setTimeout(function() { medianPushLogin(uid, tries + 1); }, 1500);
+        }
+        function medianPushLogout() {
+            try { if (window.median && median.onesignal && median.onesignal.logout) median.onesignal.logout(); } catch (e) {}
+        }
+
         async function handleLogout() {
             const confirmed = await showPopup('Logout', 'Are you sure you want to logout?', {
                 icon: 'warning',
@@ -2017,7 +2086,7 @@
                 cancelText: 'Stay'
             });
             if (confirmed) {
-                try { loadedProfileUid = null; await auth.signOut(); showToast('Logged out', 'success'); }
+                try { medianPushLogout(); if (profileUnsub) { try { profileUnsub(); } catch (e) {} profileUnsub = null; } loadedProfileUid = null; await auth.signOut(); showToast('Logged out', 'success'); }
                 catch (err) { showToast('Error: ' + err.message, 'error'); }
             }
         }
@@ -2039,6 +2108,26 @@
 
         function escHtml(v) { return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
         let loadedProfileUid = null;
+        let profileUnsub = null;
+        async function blockAccount(status) {
+            if (profileUnsub) { try { profileUnsub(); } catch (e) {} profileUnsub = null; }
+            loadedProfileUid = null;
+            try { closeCBT(); } catch (e) {}
+            try { document.getElementById('results-overlay').classList.remove('active'); document.getElementById('corrections-overlay').classList.remove('active'); } catch (e) {}
+            document.getElementById('loading-overlay').classList.remove('active');
+            medianPushLogout();
+            try { await auth.signOut(); } catch (e) {}
+            document.getElementById('auth-container').classList.remove('hidden-auth');
+            document.getElementById('dashboard-container').classList.remove('active');
+            showLogin();
+            if (status === 'rejected') {
+                await showPopup('Registration rejected', 'Your registration was not approved. Please contact the EVA admin for help.', { icon: 'danger', confirmText: 'OK', showCancel: false });
+            } else if (status === 'disabled') {
+                await showPopup('Account disabled', 'Your account has been disabled by an admin. Please contact the EVA admin.', { icon: 'danger', confirmText: 'OK', showCancel: false });
+            } else {
+                await showPopup('Awaiting approval', 'Your email is verified, but an admin has not approved your account yet. Please try again later.', { icon: 'warning', confirmText: 'OK', showCancel: false });
+            }
+        }
         async function loadStudentProfile(user) {
             if (loadedProfileUid === user.uid && document.getElementById('dashboard-container').classList.contains('active')) return;
             loadedProfileUid = user.uid;
@@ -2047,16 +2136,33 @@
                 const doc = await db.collection('studentProfiles').doc(user.uid).get();
                 let profile;
                 if (!doc.exists) {
+                    // no profile = never registered properly -> goes to the admin as PENDING (never auto-active)
                     profile = {
                         name: user.displayName || user.email.split('@')[0],
                         email: user.email,
-                        status: 'active'
+                        status: 'pending',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     };
                     await db.collection('studentProfiles').doc(user.uid).set(profile);
                 } else {
                     profile = doc.data();
                 }
+
+                // ---- ADMIN APPROVAL GATE ----
+                const accStatus = String(profile.status || 'pending');
+                if (accStatus !== 'active') {
+                    await blockAccount(accStatus);
+                    return;
+                }
+                // live watch: if an admin disables / rejects this account while the student is logged in, sign them out
+                if (profileUnsub) { try { profileUnsub(); } catch (e) {} }
+                profileUnsub = db.collection('studentProfiles').doc(user.uid).onSnapshot(function(snap) {
+                    if (!snap.exists) return;
+                    const st = String(snap.data().status || 'pending');
+                    if (st !== 'active') blockAccount(st);
+                }, function() {});
                 APP_STATE.currentUser = user;
+                medianPushLogin(user.uid); // only ACTIVE students reach this line
                 await loadCompletedQuizzes(user.uid);
 
                 const avatar = document.getElementById('sidebar-avatar');
@@ -3815,25 +3921,17 @@
         });
 
         auth.onAuthStateChanged(async function(user) {
+            if (authBusy) return; // login/register/resend is handling it
             document.getElementById('loading-overlay').classList.remove('active');
             if (user) {
                 if (!user.emailVerified) {
-                    try {
-                        await user.sendEmailVerification();
-                        showToast('Please verify your email.', 'warning');
-                        await auth.signOut();
-                        document.getElementById('auth-container').classList.remove('hidden-auth');
-                        document.getElementById('dashboard-container').classList.remove('active');
-                        showLogin();
-                        document.getElementById('verification-notice').classList.add('visible');
-                        document.getElementById('login-email').value = user.email;
-                    } catch (err) {
-                        try { await auth.signOut(); } catch (e2) {}
-                        document.getElementById('auth-container').classList.remove('hidden-auth');
-                        document.getElementById('dashboard-container').classList.remove('active');
-                        showLogin();
-                        document.getElementById('verification-notice').classList.add('visible');
-                    }
+                    // do NOT send another email here (login/register already handle that)
+                    try { await auth.signOut(); } catch (e2) {}
+                    document.getElementById('auth-container').classList.remove('hidden-auth');
+                    document.getElementById('dashboard-container').classList.remove('active');
+                    showLogin();
+                    document.getElementById('verification-notice').classList.add('visible');
+                    document.getElementById('login-email').value = user.email || '';
                     return;
                 }
                 document.getElementById('loading-overlay').classList.add('active');
