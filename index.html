@@ -855,6 +855,98 @@
             .question-content .question-text { padding: 14px 16px; font-size: 16px; }
             .practice-setup .setup-step, .practice-setup .setup-step:last-child { padding: 16px; }
         }
+
+        /* ===== Locked mode (account awaiting admin approval) ===== */
+        .hero-locked { display: none; }
+        .approval-banner, #page-locked .locked-panel { --amber: #b45309; }
+        .approval-banner { display: none; background: var(--white); border: 1px solid #fde68a; border-radius: 18px; padding: 20px; margin-bottom: 20px; box-shadow: 0 6px 22px rgba(180,83,9,0.08); position: relative; overflow: hidden; }
+        .approval-banner::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(180deg, #f59e0b, #fbbf24); }
+        .ab-head { display: flex; align-items: flex-start; gap: 14px; padding-left: 6px; }
+        .ab-icon { width: 44px; height: 44px; border-radius: 14px; background: #fef3c7; color: var(--amber); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+        .ab-text { flex: 1; min-width: 0; }
+        .ab-text h3 { font-size: 16px; font-weight: 700; color: var(--gray-800); line-height: 1.3; }
+        .ab-text p { font-size: 13.5px; color: var(--gray-500); margin-top: 3px; max-width: 62ch; }
+        .ab-btn, .btn-lock { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; border-radius: 12px; padding: 10px 16px; transition: var(--transition); white-space: nowrap; }
+        .ab-btn { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 12px rgba(26,35,126,0.22); flex-shrink: 0; }
+        .ab-btn:hover, .btn-lock.primary:hover { background: var(--royal-blue-light); transform: translateY(-1px); }
+        .ab-btn:focus-visible, .btn-lock:focus-visible { outline: 3px solid #c7d2fe; outline-offset: 2px; }
+        .ab-btn.busy i, .btn-lock.busy i { animation: abSpin 0.8s linear infinite; }
+        .ab-btn[disabled], .btn-lock[disabled] { opacity: 0.7; pointer-events: none; }
+        @keyframes abSpin { to { transform: rotate(360deg); } }
+        .ab-steps { list-style: none; display: flex; margin: 20px 0 2px; padding: 0 0 0 6px; }
+        .ab-steps li { flex: 1; position: relative; display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+        .ab-steps li::after { content: ''; position: absolute; top: 14px; left: 40px; right: 10px; height: 2px; background: var(--gray-200); border-radius: 2px; }
+        .ab-steps li:last-child::after { display: none; }
+        .ab-steps li.done::after { background: var(--success); }
+        .ab-steps .dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; background: var(--gray-100); color: var(--gray-400); border: 2px solid var(--gray-200); flex-shrink: 0; position: relative; z-index: 1; background-clip: padding-box; }
+        .ab-steps .done .dot { background: var(--success); border-color: var(--success); color: var(--white); }
+        .ab-steps .current .dot { background: #fef3c7; border-color: #f59e0b; color: var(--amber); animation: abPulse 2s ease-in-out infinite; }
+        @keyframes abPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.45); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } }
+        .ab-steps .st-label { font-size: 13px; font-weight: 700; color: var(--gray-700); line-height: 1.25; }
+        .ab-steps .st-sub { display: block; font-size: 12px; font-weight: 500; color: var(--gray-400); margin-top: 1px; }
+        .ab-steps .current .st-sub { color: var(--amber); font-weight: 600; }
+        .ab-steps .st-body { padding-right: 14px; min-width: 0; }
+
+        .locked-mode .approval-banner { display: block; }
+        .locked-mode .hero-active { display: none; }
+        .locked-mode .hero-locked { display: flex; }
+        .locked-mode .stat-card { position: relative; overflow: hidden; }
+        .locked-mode .stat-card .stat-text { filter: blur(5px); opacity: 0.55; user-select: none; pointer-events: none; }
+        .locked-mode .stat-card::after { content: '\f023'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; right: 14px; top: 12px; font-size: 12px; color: var(--gray-400); }
+        .locked-mode .stat-card:hover { transform: none; box-shadow: var(--shadow); }
+        .locked-mode .bottom-nav .badge { display: none; }
+
+        .locked-mode .sidebar .nav-item:not([data-page="dashboard"]),
+        .locked-mode .bottom-nav .nav-item:not([data-page="dashboard"]) { position: relative; }
+        .locked-mode .sidebar .nav-item:not([data-page="dashboard"]) { color: var(--gray-400); }
+        .locked-mode .sidebar .nav-item:not([data-page="dashboard"]) i { color: var(--gray-300); }
+        .locked-mode .sidebar .nav-item:not([data-page="dashboard"])::after { content: '\f023'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 11px; margin-left: auto; color: var(--gray-300); }
+        .locked-mode .sidebar .nav-item.active:not([data-page="dashboard"]) { background: var(--gray-100); color: var(--gray-600); box-shadow: none; }
+        .locked-mode .sidebar .nav-item.active:not([data-page="dashboard"])::after, .locked-mode .sidebar .nav-item.active:not([data-page="dashboard"]) i { color: var(--gray-500); }
+        .locked-mode .bottom-nav .nav-item:not([data-page="dashboard"]) { color: var(--gray-300); }
+        .locked-mode .bottom-nav .nav-item:not([data-page="dashboard"])::after { content: '\f023'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 8px; position: absolute; top: 2px; right: 8px; color: var(--gray-400); }
+        .locked-mode .bottom-nav .nav-item.active:not([data-page="dashboard"]) { background: var(--gray-100); color: var(--gray-600); }
+
+        .locked-mode .quick-tile { position: relative; }
+        .locked-mode .quick-tile .qt-icon { filter: grayscale(1); opacity: 0.65; }
+        .locked-mode .quick-tile { color: var(--gray-500); }
+        .locked-mode .quick-tile::after { content: '\f023'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 11px; position: absolute; top: 12px; right: 12px; color: var(--gray-400); }
+        .locked-mode .quick-tile:hover { border-color: var(--gray-200); transform: none; box-shadow: none; background: var(--gray-50); }
+
+        .locked-note { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 26px 12px; color: var(--gray-500); }
+        .locked-note i { width: 56px; height: 56px; border-radius: 50%; background: var(--gray-100); color: var(--gray-400); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 6px; }
+        .locked-note b { color: var(--gray-700); font-size: 15px; }
+        .locked-note span { font-size: 13px; max-width: 34ch; }
+
+        #page-locked .locked-panel { background: var(--white); border: 1px solid var(--gray-200); border-radius: 22px; padding: 44px 28px 36px; text-align: center; box-shadow: var(--shadow); max-width: 620px; margin: 24px auto 0; position: relative; overflow: hidden; }
+        #page-locked .locked-panel::before { content: ''; position: absolute; width: 360px; height: 360px; left: 50%; top: -230px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(26,35,126,0.09), transparent 70%); pointer-events: none; }
+        .locked-visual { position: relative; width: 92px; height: 92px; margin: 0 auto 22px; }
+        .locked-feature { width: 92px; height: 92px; border-radius: 28px; background: var(--royal-blue-gradient); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 14px 30px rgba(26,35,126,0.28); }
+        .locked-badge { position: absolute; right: -10px; bottom: -10px; width: 38px; height: 38px; border-radius: 50%; background: #fef3c7; color: var(--amber); border: 4px solid var(--white); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+        #page-locked h1 { font-size: 24px; letter-spacing: -0.4px; color: var(--gray-800); position: relative; }
+        #page-locked .locked-desc { color: var(--gray-500); font-size: 15px; margin: 8px auto 0; max-width: 46ch; position: relative; }
+        .locked-status { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 8px 14px; border-radius: 22px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 13px; font-weight: 600; position: relative; }
+        .locked-status .pulse { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; animation: abPulse 2s ease-in-out infinite; }
+        .locked-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; position: relative; }
+        .btn-lock.primary { background: var(--royal-blue); color: var(--white); box-shadow: 0 4px 12px rgba(26,35,126,0.22); }
+        .btn-lock.ghost { background: var(--gray-100); color: var(--gray-700); }
+        .btn-lock.ghost:hover { background: var(--gray-200); }
+
+        .unlock-flash { animation: unlockFlash 1.2s ease-out; }
+        @keyframes unlockFlash { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); } 100% { box-shadow: 0 0 0 28px rgba(16,185,129,0); } }
+
+        @media (max-width: 700px) {
+            .ab-head { flex-wrap: wrap; }
+            .ab-btn { width: 100%; }
+            .ab-steps { flex-direction: column; gap: 4px; }
+            .ab-steps li { padding-bottom: 14px; }
+            .ab-steps li::after { top: 34px; left: 14px; right: auto; bottom: 2px; width: 2px; height: auto; }
+            #page-locked .locked-panel { padding: 34px 20px 28px; }
+            .locked-actions .btn-lock { flex: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ab-steps .current .dot, .locked-status .pulse, .unlock-flash { animation: none; }
+        }
     </style>
 </head>
 <body>
@@ -1065,10 +1157,30 @@
                             <span id="cohort-display"></span>
                         </div>
                     </div>
-                    <div class="dash-hero-actions">
+                    <div class="dash-hero-actions hero-active">
                         <button class="btn-hero primary" onclick="showPage('practice')"><i class="fas fa-play"></i> Start practice</button>
                         <button class="btn-hero ghost" onclick="showPage('quizzes')"><i class="fas fa-tasks"></i> Open quizzes</button>
                     </div>
+                    <div class="dash-hero-actions hero-locked">
+                        <button class="btn-hero primary" onclick="checkApprovalStatus(this)"><i class="fas fa-rotate"></i> <span>Check status</span></button>
+                    </div>
+                </div>
+
+                <div class="approval-banner" id="approval-banner" role="status">
+                    <div class="ab-head">
+                        <span class="ab-icon"><i class="fas fa-user-clock"></i></span>
+                        <div class="ab-text">
+                            <h3>Your account is waiting for approval</h3>
+                            <p>You can look around, but practice, quizzes and study materials unlock once an admin approves you. This page updates by itself when that happens.</p>
+                        </div>
+                        <button class="ab-btn" onclick="checkApprovalStatus(this)"><i class="fas fa-rotate"></i> <span>Check status</span></button>
+                    </div>
+                    <ol class="ab-steps">
+                        <li class="done"><span class="dot"><i class="fas fa-check"></i></span><div class="st-body"><span class="st-label">Registered</span><span class="st-sub">Account created</span></div></li>
+                        <li class="done"><span class="dot"><i class="fas fa-check"></i></span><div class="st-body"><span class="st-label">Email verified</span><span class="st-sub">Confirmed</span></div></li>
+                        <li class="current"><span class="dot"><i class="fas fa-hourglass-half"></i></span><div class="st-body"><span class="st-label">Admin approval</span><span class="st-sub">In review</span></div></li>
+                        <li><span class="dot"><i class="fas fa-lock"></i></span><div class="st-body"><span class="st-label">Full access</span><span class="st-sub">Locked</span></div></li>
+                    </ol>
                 </div>
 
                 <div class="stats-grid" id="stats-grid">
@@ -1315,6 +1427,22 @@
                         <i class="fas fa-chart-line"></i>
                         <h3>No results yet</h3>
                         <p>Complete quizzes to see your results here</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-locked" class="page-section">
+                <div class="locked-panel">
+                    <div class="locked-visual">
+                        <div class="locked-feature"><i class="fas fa-lock" id="locked-feature-icon"></i></div>
+                        <span class="locked-badge"><i class="fas fa-lock"></i></span>
+                    </div>
+                    <h1 id="locked-title">Locked for now</h1>
+                    <p class="locked-desc" id="locked-desc"></p>
+                    <div class="locked-status"><span class="pulse"></span> Waiting for admin approval</div>
+                    <div class="locked-actions">
+                        <button class="btn-lock primary" onclick="checkApprovalStatus(this)"><i class="fas fa-rotate"></i> <span>Check status</span></button>
+                        <button class="btn-lock ghost" onclick="showPage('dashboard')"><i class="fas fa-home"></i> Back to Home</button>
                     </div>
                 </div>
             </section>
@@ -2091,14 +2219,50 @@
             }
         }
 
+        // ---- Locked mode: students whose account is still 'pending' can enter, but features stay locked ----
+        let accountLocked = false;
+        const LOCKED_FEATURES = {
+            practice:      { icon: 'fa-pencil-alt', title: 'Practice is locked',       desc: 'Build your own CBT sessions with the subjects and timers you choose. This opens as soon as an admin approves your account.' },
+            quizzes:       { icon: 'fa-tasks',      title: 'Quizzes are locked',       desc: 'Weekly EVA quizzes will appear here once your account is approved.' },
+            knowledge:     { icon: 'fa-book-open',  title: 'Knowledge Hub is locked',  desc: 'Study materials and resources unlock once an admin approves your account.' },
+            announcements: { icon: 'fa-bullhorn',   title: 'Announcements are locked', desc: 'Updates from the EVA team will show here after your account is approved.' },
+            results:       { icon: 'fa-chart-line', title: 'Results are locked',       desc: 'Your scores and corrections will be saved here once you can take quizzes and practice.' }
+        };
+        function renderLockedPage(page) {
+            const f = LOCKED_FEATURES[page];
+            document.getElementById('locked-title').textContent = f.title;
+            document.getElementById('locked-desc').textContent = f.desc;
+            document.getElementById('locked-feature-icon').className = 'fas ' + f.icon;
+        }
+        function setLockedMode(on) {
+            accountLocked = !!on;
+            document.getElementById('dashboard-container').classList.toggle('locked-mode', accountLocked);
+            const ra = document.getElementById('recent-activity');
+            if (accountLocked && ra) {
+                ra.innerHTML = '<div class="locked-note"><i class="fas fa-lock"></i><b>Activity unlocks with approval</b><span>Your practice sessions and quiz scores will show up here.</span></div>';
+            }
+            ['stat-quizzes', 'stat-questions'].forEach(function(id) { const el = document.getElementById(id); if (el && accountLocked) el.textContent = '0'; });
+        }
+        function setStatusChip(locked, status) {
+            const c = document.getElementById('account-status');
+            if (!c) return;
+            if (locked) c.innerHTML = '<span class="chip chip-warn"><i class="fas fa-hourglass-half"></i> Awaiting approval</span>';
+            else if (String(status || 'active') === 'active') c.innerHTML = '<span class="chip chip-ok"><i class="fas fa-check-circle"></i> Account active</span>';
+            else c.innerHTML = '<span class="chip chip-warn"><i class="fas fa-clock"></i> Account ' + escHtml(status) + '</span>';
+        }
+
         function showPage(page) {
+            const lockedHit = accountLocked && !!LOCKED_FEATURES[page];
             APP_STATE.currentPage = page;
+            if (lockedHit) renderLockedPage(page);
+            const target = lockedHit ? 'page-locked' : 'page-' + page;
             document.querySelectorAll('.page-section').forEach(function(section) {
-                section.classList.toggle('active', section.id === 'page-' + page);
+                section.classList.toggle('active', section.id === target);
             });
             document.querySelectorAll('.sidebar .nav-item, .bottom-nav .nav-item').forEach(function(item) {
                 item.classList.toggle('active', item.dataset.page === page);
             });
+            if (lockedHit) { try { window.scrollTo(0, 0); } catch (e) {} return; }
             if (page === 'practice') renderPracticeSetup();
             if (page === 'results') loadResults(APP_STATE.currentUser ? APP_STATE.currentUser.uid : null);
             if (page === 'quizzes') loadQuizzes();
@@ -2128,6 +2292,53 @@
                 await showPopup('Awaiting approval', 'Your email is verified, but an admin has not approved your account yet. Please try again later.', { icon: 'warning', confirmText: 'OK', showCancel: false });
             }
         }
+        // everything that must only run for APPROVED (active) students
+        async function startActiveSession(user) {
+            medianPushLogin(user.uid); // only ACTIVE students reach this line
+            await loadCompletedQuizzes(user.uid);
+            loadDashboardStats(user.uid);
+            loadRecentActivity(user.uid);
+            loadQuizzes();
+            loadKnowledgeHub();
+            loadAnnouncements();
+            loadResults(user.uid);
+        }
+        async function unlockPortal(user) {
+            setLockedMode(false);
+            setStatusChip(false, 'active');
+            await startActiveSession(user);
+            showPage(APP_STATE.currentPage && APP_STATE.currentPage !== 'locked' ? APP_STATE.currentPage : 'dashboard');
+            const hero = document.querySelector('.dash-hero');
+            if (hero) { hero.classList.remove('unlock-flash'); void hero.offsetWidth; hero.classList.add('unlock-flash'); }
+            showToast('You are approved. Everything is unlocked.', 'success');
+        }
+        function lockPortal() {
+            setLockedMode(true);
+            setStatusChip(true);
+            medianPushLogout();
+            showPage('dashboard');
+            showToast('Your account is back under review.', 'warning');
+        }
+        // "Check status" buttons: re-read the profile from the server
+        async function checkApprovalStatus(btn) {
+            const user = APP_STATE.currentUser || auth.currentUser;
+            if (!user) return;
+            const label = btn && btn.querySelector ? btn.querySelector('span') : null;
+            const old = label ? label.textContent : '';
+            if (btn) { btn.classList.add('busy'); btn.disabled = true; if (label) label.textContent = 'Checking...'; }
+            try {
+                let snap;
+                try { snap = await db.collection('studentProfiles').doc(user.uid).get({ source: 'server' }); }
+                catch (e) { snap = await db.collection('studentProfiles').doc(user.uid).get(); }
+                const st = snap.exists ? String(snap.data().status || 'pending') : 'pending';
+                if (st === 'active') { if (accountLocked) await unlockPortal(user); }
+                else if (st === 'pending') showToast('Still waiting for admin approval. Check back soon.', 'info');
+                else await blockAccount(st);
+            } catch (err) {
+                showToast('Could not check right now. Please try again.', 'error');
+            }
+            if (btn) { btn.classList.remove('busy'); btn.disabled = false; if (label) label.textContent = old || 'Check status'; }
+        }
         async function loadStudentProfile(user) {
             if (loadedProfileUid === user.uid && document.getElementById('dashboard-container').classList.contains('active')) return;
             loadedProfileUid = user.uid;
@@ -2149,21 +2360,25 @@
                 }
 
                 // ---- ADMIN APPROVAL GATE ----
+                // active   -> full access
+                // pending  -> can enter the portal, features are locked until an admin approves
+                // rejected / disabled / anything else -> blocked
                 const accStatus = String(profile.status || 'pending');
-                if (accStatus !== 'active') {
+                const isActive = accStatus === 'active';
+                if (!isActive && accStatus !== 'pending') {
                     await blockAccount(accStatus);
                     return;
                 }
-                // live watch: if an admin disables / rejects this account while the student is logged in, sign them out
+                // live watch: reacts instantly when an admin approves, rejects or disables this account
                 if (profileUnsub) { try { profileUnsub(); } catch (e) {} }
                 profileUnsub = db.collection('studentProfiles').doc(user.uid).onSnapshot(function(snap) {
                     if (!snap.exists) return;
                     const st = String(snap.data().status || 'pending');
-                    if (st !== 'active') blockAccount(st);
+                    if (st === 'active') { if (accountLocked) unlockPortal(user); }
+                    else if (st === 'pending') { if (!accountLocked) lockPortal(); }
+                    else blockAccount(st);
                 }, function() {});
                 APP_STATE.currentUser = user;
-                medianPushLogin(user.uid); // only ACTIVE students reach this line
-                await loadCompletedQuizzes(user.uid);
 
                 const avatar = document.getElementById('sidebar-avatar');
                 const nameEl = document.getElementById('sidebar-name');
@@ -2174,24 +2389,19 @@
                 nameEl.textContent = displayName;
                 emailEl.textContent = user.email;
                 welcomeEl.textContent = displayName;
-
-                const statusContainer = document.getElementById('account-status');
-                const status = String(profile.status || 'active');
-                if (status === 'active') {
-                    statusContainer.innerHTML = '<span class="chip chip-ok"><i class="fas fa-check-circle"></i> Account active</span>';
-                } else {
-                    statusContainer.innerHTML = '<span class="chip chip-warn"><i class="fas fa-clock"></i> Account ' + escHtml(status) + '</span>';
-                }
                 const g = document.getElementById('dash-greeting');
                 if (g) { const h = new Date().getHours(); g.textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
-
                 loadStudentCohort(user.uid);
-                loadDashboardStats(user.uid);
-                loadRecentActivity(user.uid);
-                loadQuizzes();
-                loadKnowledgeHub();
-                loadAnnouncements();
-                loadResults(user.uid);
+
+                if (isActive) {
+                    setLockedMode(false);
+                    setStatusChip(false, 'active');
+                    await startActiveSession(user);
+                } else {
+                    setLockedMode(true);
+                    setStatusChip(true);
+                }
+                showPage('dashboard');
 
                 document.getElementById('auth-container').classList.add('hidden-auth');
                 document.getElementById('dashboard-container').classList.add('active');
@@ -2973,6 +3183,7 @@
         }
 
         function startPractice() {
+            if (accountLocked) { showPage('practice'); return; }
             if (APP_STATE.selectedSubjects.length === 0) { showToast('Select subjects', 'warning'); return; }
             currentCBTMode = 'practice';
             let allQuestions = [];
@@ -3732,6 +3943,7 @@
         }
 
         async function startQuiz(quizId) {
+            if (accountLocked) { showPage('quizzes'); return; }
             try {
                 const doc = await db.collection('quizzes').doc(quizId).get();
                 if (!doc.exists) { showToast('Quiz not found', 'error'); return; }
@@ -3959,6 +4171,7 @@
             window.handleLogout = handleLogout;
             window.togglePassword = togglePassword;
             window.resendVerification = resendVerification;
+            window.checkApprovalStatus = checkApprovalStatus;
             window.handleResetPassword = handleResetPassword;
             window.showToast = showToast;
             window.openSubjectDropdown = openSubjectDropdown;
