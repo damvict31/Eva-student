@@ -2013,7 +2013,9 @@
                 'auth/weak-password': 'Password must be at least 6 characters',
                 'auth/network-request-failed': 'Network error. Please check your connection.',
                 'auth/internal-error': 'An internal error occurred. Please try again.',
-                'auth/account-exists-with-different-credential': 'An account already exists with this email'
+                'auth/account-exists-with-different-credential': 'An account already exists with this email',
+                'app/timeout': 'This is taking too long. Check your internet connection and try again.',
+                'permission-denied': 'Registration was blocked by the server (permission denied). Please tell the EVA admin.'
             };
             return messages[code] || code || 'An error occurred';
         }
@@ -2021,6 +2023,10 @@
         // While login/register/resend is running we handle the result ourselves,
         // so the global auth listener must not interfere (this was causing the lost profile + duplicate emails).
         let authBusy = false;
+        // never let a network step hang forever
+        function withTimeout(promise, ms) {
+            return Promise.race([promise, new Promise(function(_, reject) { setTimeout(function() { reject({ code: 'app/timeout' }); }, ms); })]);
+        }
 
         async function handleLogin(e) {
             e.preventDefault();
@@ -2089,20 +2095,21 @@
                 const userCred = await auth.createUserWithEmailAndPassword(email, password);
                 const user = userCred.user;
                 // 1) save the profile FIRST (while still signed in) so the admin always sees the request
-                await db.collection('studentProfiles').doc(user.uid).set({
+                await withTimeout(db.collection('studentProfiles').doc(user.uid).set({
                     name: name, email: email, status: 'pending',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
+                }), 15000);
                 // 2) then send the verification email (once)
-                try { await user.sendEmailVerification(); } catch (ve) { console.warn('Verification email failed:', ve); }
+                try { await withTimeout(user.sendEmailVerification(), 12000); } catch (ve) { console.warn('Verification email failed:', ve); }
                 created = true;
-                await auth.signOut();
+                try { await withTimeout(auth.signOut(), 8000); } catch (se) {}
             } catch (err) {
                 if (err.code === 'auth/email-already-in-use') {
                     const r = await recoverExistingRegistration(name, email, password);
                     if (r === 'created') created = true;
                     else { errorEl.textContent = r; errorEl.classList.add('visible'); }
                 } else {
+                    console.error('Register failed:', err);
                     errorEl.textContent = getAuthErrorMessage(err.code) || err.message;
                     errorEl.classList.add('visible');
                     try { if (auth.currentUser && !created) await auth.signOut(); } catch (e3) {}
