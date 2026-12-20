@@ -2241,6 +2241,7 @@
             let created = false;
             let existed = false;
             let goVerify = false;
+            let justSent = true;
             try {
                 const userCred = await auth.createUserWithEmailAndPassword(email, password);
                 const user = userCred.user;
@@ -2261,6 +2262,8 @@
                     const r = await recoverExistingRegistration(name, email, password);
                     if (r === 'created') created = true;
                     else if (r === 'exists') existed = true;
+                    else if (r === 'verify') { goVerify = true; justSent = false; }
+                    else if (r === 'verify-sent') { goVerify = true; }
                     else { errorEl.textContent = r; errorEl.classList.add('visible'); }
                 } else {
                     console.error('Register failed:', err);
@@ -2274,7 +2277,7 @@
             btn.disabled = false;
             if (goVerify) {
                 document.getElementById('register-form').reset();
-                if (auth.currentUser) showVerifyEmail(auth.currentUser, { justSent: true });
+                if (auth.currentUser) showVerifyEmail(auth.currentUser, { justSent: justSent });
                 else showLogin();
                 return false;
             }
@@ -2282,7 +2285,7 @@
                 document.getElementById('register-form').reset();
                 showLogin();
                 document.getElementById('login-email').value = email;
-                await showPopup('Already registered', 'This email already has an account.\n\nOpen the verification link we emailed you (check spam too), then sign in. If you cannot find it, try signing in and tap "Resend verification email".', { icon: 'info', confirmText: 'Go to sign in', showCancel: false });
+                await showPopup('Already registered', 'This email already has an account. Please sign in with your password.\n\nForgot it? Use "Forgot Password" on the sign-in page.', { icon: 'info', confirmText: 'Go to sign in', showCancel: false });
             }
             if (created) {
                 document.getElementById('register-form').reset();
@@ -2296,18 +2299,28 @@
         // we prove they own the account and simply create a fresh pending profile.
         async function recoverExistingRegistration(name, email, password) {
             try {
-                const uc = await auth.signInWithEmailAndPassword(email, password);
+                const uc = await withTimeout(auth.signInWithEmailAndPassword(email, password), 15000);
                 const user = uc.user;
-                const snap = await db.collection('studentProfiles').doc(user.uid).get();
+                let snap = null;
+                try { snap = await withTimeout(db.collection('studentProfiles').doc(user.uid).get(), 15000); }
+                catch (ge) {
+                    // can't read the profile yet (e.g. email not verified): send them to verify, they can sign in after
+                    if (!user.emailVerified) return 'verify';
+                    throw ge;
+                }
                 if (snap.exists) {
+                    if (!user.emailVerified) return 'verify'; // stay signed in -> verify page
                     await auth.signOut();
                     return 'exists';
                 }
-                await db.collection('studentProfiles').doc(user.uid).set({
+                await withTimeout(db.collection('studentProfiles').doc(user.uid).set({
                     name: name, email: email, status: 'pending',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-                if (!user.emailVerified) { try { await user.sendEmailVerification(); } catch (ve) {} }
+                }), 15000);
+                if (!user.emailVerified) {
+                    try { await withTimeout(user.sendEmailVerification(), 12000); } catch (ve) {}
+                    return 'verify-sent';
+                }
                 await auth.signOut();
                 return 'created';
             } catch (e) {
