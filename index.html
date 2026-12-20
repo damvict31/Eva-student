@@ -2136,6 +2136,7 @@
                     verifyActive = false;
                     document.getElementById('verify-form').classList.add('hidden');
                     document.getElementById('loading-overlay').classList.add('active');
+                    if (registerProfileJob) { try { await withTimeout(registerProfileJob, 8000); } catch (e) {} }
                     await loadStudentProfile(user);
                     document.getElementById('loading-overlay').classList.remove('active');
                     verifyChecking = false;
@@ -2215,6 +2216,29 @@
             return false;
         }
 
+        // Saves the pending student profile in the background (with retries) so the student never waits on it.
+        // If it still fails, loadStudentProfile() creates a pending profile after verification using the saved display name.
+        let registerProfileJob = null;
+        function saveRegistrationProfile(user, name, email) {
+            return (async function() {
+                try { await withTimeout(user.updateProfile({ displayName: name }), 10000); } catch (e) {}
+                for (let i = 0; i < 3; i++) {
+                    try {
+                        await withTimeout(db.collection('studentProfiles').doc(user.uid).set({
+                            name: name, email: email, status: 'pending',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }), 20000);
+                        return true;
+                    } catch (e) {
+                        console.warn('Profile save attempt ' + (i + 1) + ' failed:', e);
+                        if (e && e.code === 'permission-denied') break;
+                        await new Promise(function(r) { setTimeout(r, 3000); });
+                    }
+                }
+                return false;
+            })();
+        }
+
         async function handleRegister(e) {
             e.preventDefault();
             const name = document.getElementById('register-name').value.trim();
@@ -2245,12 +2269,9 @@
             try {
                 const userCred = await auth.createUserWithEmailAndPassword(email, password);
                 const user = userCred.user;
-                // 1) save the profile FIRST (while still signed in) so the admin always sees the request
-                await withTimeout(db.collection('studentProfiles').doc(user.uid).set({
-                    name: name, email: email, status: 'pending',
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                }), 15000);
-                // 2) then send the verification email (once)
+                // the account exists now: go to the verify page straight away.
+                // the profile is saved in the background so a slow connection never freezes the page.
+                registerProfileJob = saveRegistrationProfile(user, name, email);
                 // stay signed in: the next page waits for them to verify. The email sends in the background.
                 user.sendEmailVerification().catch(function(ve) {
                     console.warn('Verification email failed:', ve);
