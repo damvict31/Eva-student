@@ -947,6 +947,32 @@
         @media (prefers-reduced-motion: reduce) {
             .ab-steps .current .dot, .locked-status .pulse, .unlock-flash { animation: none; }
         }
+
+        /* ===== Verify email page ===== */
+        #verify-form { text-align: center; }
+        .verify-visual { position: relative; width: 84px; height: 84px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; }
+        .verify-visual i { position: relative; z-index: 1; width: 84px; height: 84px; border-radius: 26px; background: var(--royal-blue-gradient); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 34px; box-shadow: 0 14px 30px rgba(26,35,126,0.28); transition: background 0.3s; }
+        .verify-visual::before { content: ''; position: absolute; inset: -8px; border-radius: 32px; border: 2px solid rgba(26,35,126,0.18); animation: verifyRing 2.4s ease-out infinite; }
+        @keyframes verifyRing { 0% { transform: scale(0.92); opacity: 1; } 100% { transform: scale(1.18); opacity: 0; } }
+        #verify-form.verified .verify-visual i { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 14px 30px rgba(16,185,129,0.35); }
+        #verify-form.verified .verify-visual::before { border-color: rgba(16,185,129,0.4); }
+        .verify-title { font-size: 22px; font-weight: 800; color: var(--gray-800); letter-spacing: -0.4px; }
+        .verify-sub { font-size: 14px; color: var(--gray-500); margin-top: 6px; word-break: break-word; }
+        .verify-sub b { color: var(--gray-800); }
+        .verify-steps { list-style: none; counter-reset: vs; text-align: left; margin: 22px 0 18px; padding: 14px 16px; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 14px; display: flex; flex-direction: column; gap: 10px; }
+        .verify-steps li { counter-increment: vs; display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; color: var(--gray-600); line-height: 1.45; }
+        .verify-steps li::before { content: counter(vs); flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: #e8eaf6; color: var(--royal-blue); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+        #verify-form.verified .verify-steps { display: none; }
+        .verify-status { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 13px; font-weight: 600; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 22px; padding: 8px 14px; margin: 0 auto 18px; width: fit-content; max-width: 100%; }
+        .verify-status .vdot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; animation: verifyDot 1.6s ease-in-out infinite; flex-shrink: 0; }
+        @keyframes verifyDot { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.5); } 50% { box-shadow: 0 0 0 7px rgba(245,158,11,0); } }
+        #verify-form.verified .verify-status { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+        #verify-form.verified .verify-status .vdot { background: var(--success); animation: none; }
+        .verify-secondary { width: 100%; margin-top: 10px; padding: 13px; border-radius: 12px; background: var(--gray-100); color: var(--gray-700); font-weight: 600; font-size: 15px; transition: var(--transition); }
+        .verify-secondary:hover:not(:disabled) { background: var(--gray-200); }
+        .verify-secondary:disabled { opacity: 0.6; cursor: not-allowed; }
+        #verify-form.verified .btn-primary, #verify-form.verified .verify-secondary, #verify-form.verified .auth-link { display: none; }
+        @media (prefers-reduced-motion: reduce) { .verify-visual::before, .verify-status .vdot { animation: none; } }
     </style>
 </head>
 <body>
@@ -1072,6 +1098,24 @@
                     Already have an account? <a href="#" onclick="showLogin()">Sign In</a>
                 </div>
             </form>
+        </div>
+
+        <div id="verify-form" class="auth-card hidden">
+            <div class="verify-visual"><i class="fas fa-envelope-open-text" id="verify-icon"></i></div>
+            <h2 class="verify-title" id="verify-title">Check your email</h2>
+            <p class="verify-sub">We sent a verification link to <b id="verify-email"></b></p>
+            <ol class="verify-steps">
+                <li>Open the email from us. Check your spam folder too.</li>
+                <li>Tap the verification link inside it.</li>
+                <li>Come back to this page. You will be taken in automatically.</li>
+            </ol>
+            <div class="verify-status"><span class="vdot"></span><span id="verify-status-text">Waiting for you to verify</span></div>
+            <button type="button" class="btn-primary" id="verify-check-btn" onclick="checkEmailVerified(true)">
+                <span class="btn-text">I have verified my email</span>
+                <span class="spinner-small"></span>
+            </button>
+            <button type="button" class="verify-secondary" id="verify-resend-btn" onclick="resendVerifyEmail()">Resend email</button>
+            <div class="auth-link"><a href="#" onclick="verifyBackToLogin(); return false;">Use a different account</a></div>
         </div>
 
         <div id="reset-form" class="auth-card hidden">
@@ -1979,6 +2023,7 @@
         }
 
         function showLogin() {
+            stopVerify();
             document.getElementById('login-form').classList.remove('hidden');
             document.getElementById('register-form').classList.add('hidden');
             document.getElementById('reset-form').classList.add('hidden');
@@ -1987,6 +2032,7 @@
             document.getElementById('verification-notice').classList.remove('visible');
         }
         function showRegister() {
+            stopVerify();
             document.getElementById('login-form').classList.add('hidden');
             document.getElementById('register-form').classList.remove('hidden');
             document.getElementById('reset-form').classList.add('hidden');
@@ -1994,6 +2040,7 @@
             document.getElementById('register-error').textContent = '';
         }
         function showResetPassword() {
+            stopVerify();
             document.getElementById('login-form').classList.add('hidden');
             document.getElementById('register-form').classList.add('hidden');
             document.getElementById('reset-form').classList.remove('hidden');
@@ -2028,6 +2075,108 @@
             return Promise.race([promise, new Promise(function(_, reject) { setTimeout(function() { reject({ code: 'app/timeout' }); }, ms); })]);
         }
 
+        // ===== Verify-email page: stays signed in, checks in the background, enters the portal when verified =====
+        let verifyTimer = null, verifyActive = false, verifyChecking = false, resendTimer = null;
+        function stopVerifyTimers() {
+            if (verifyTimer) { clearInterval(verifyTimer); verifyTimer = null; }
+            if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+        }
+        function stopVerify() {
+            verifyActive = false;
+            stopVerifyTimers();
+            const v = document.getElementById('verify-form');
+            if (v) { v.classList.add('hidden'); v.classList.remove('verified'); }
+        }
+        function startResendCooldown(sec) {
+            const btn = document.getElementById('verify-resend-btn');
+            if (resendTimer) clearInterval(resendTimer);
+            let left = sec;
+            btn.disabled = true;
+            btn.textContent = 'Resend email (' + left + 's)';
+            resendTimer = setInterval(function() {
+                left--;
+                if (left <= 0) { clearInterval(resendTimer); resendTimer = null; btn.disabled = false; btn.textContent = 'Resend email'; }
+                else btn.textContent = 'Resend email (' + left + 's)';
+            }, 1000);
+        }
+        function showVerifyEmail(user, opts) {
+            stopVerifyTimers();
+            verifyActive = true;
+            ['login-form', 'register-form', 'reset-form'].forEach(function(id) { document.getElementById(id).classList.add('hidden'); });
+            const card = document.getElementById('verify-form');
+            card.classList.remove('hidden', 'verified');
+            document.getElementById('verify-title').textContent = 'Check your email';
+            document.getElementById('verify-email').textContent = (user && user.email) || '';
+            document.getElementById('verify-status-text').textContent = 'Waiting for you to verify';
+            document.getElementById('verify-icon').className = 'fas fa-envelope-open-text';
+            const rb = document.getElementById('verify-resend-btn');
+            rb.disabled = false; rb.textContent = 'Resend email';
+            document.getElementById('auth-container').classList.remove('hidden-auth');
+            document.getElementById('dashboard-container').classList.remove('active');
+            document.getElementById('loading-overlay').classList.remove('active');
+            if (opts && opts.justSent) startResendCooldown(30);
+            verifyTimer = setInterval(function() { checkEmailVerified(false); }, 4000);
+        }
+        async function checkEmailVerified(manual) {
+            const user = auth.currentUser;
+            if (!user || !verifyActive || verifyChecking) return;
+            verifyChecking = true;
+            const btn = document.getElementById('verify-check-btn');
+            if (manual) { btn.classList.add('loading'); btn.disabled = true; }
+            try {
+                await user.reload();
+                if (user.emailVerified) {
+                    stopVerifyTimers();
+                    try { await user.getIdToken(true); } catch (e) {}
+                    document.getElementById('verify-form').classList.add('verified');
+                    document.getElementById('verify-icon').className = 'fas fa-check';
+                    document.getElementById('verify-title').textContent = 'Email verified';
+                    document.getElementById('verify-status-text').textContent = 'Taking you in...';
+                    await new Promise(function(r) { setTimeout(r, 1100); });
+                    verifyActive = false;
+                    document.getElementById('verify-form').classList.add('hidden');
+                    document.getElementById('loading-overlay').classList.add('active');
+                    await loadStudentProfile(user);
+                    document.getElementById('loading-overlay').classList.remove('active');
+                    verifyChecking = false;
+                    btn.classList.remove('loading'); btn.disabled = false;
+                    return;
+                }
+                if (manual) showToast('Not verified yet. Open the link in your email first.', 'warning');
+            } catch (err) {
+                if (err && (err.code === 'auth/user-token-expired' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-user-token')) {
+                    verifyChecking = false;
+                    await verifyBackToLogin();
+                    return;
+                }
+                if (manual) showToast(getAuthErrorMessage(err && err.code), 'error');
+            }
+            if (manual) { btn.classList.remove('loading'); btn.disabled = false; }
+            verifyChecking = false;
+        }
+        async function resendVerifyEmail() {
+            const user = auth.currentUser;
+            if (!user) { showLogin(); return; }
+            const btn = document.getElementById('verify-resend-btn');
+            btn.disabled = true; btn.textContent = 'Sending...';
+            try {
+                await withTimeout(user.sendEmailVerification(), 12000);
+                showToast('Verification email sent. Check your inbox and spam.', 'success');
+                startResendCooldown(60);
+            } catch (err) {
+                showToast(err && err.code === 'auth/too-many-requests' ? 'Too many requests. Wait a few minutes and try again.' : getAuthErrorMessage(err && err.code), 'error');
+                btn.disabled = false; btn.textContent = 'Resend email';
+            }
+        }
+        async function verifyBackToLogin() {
+            stopVerify();
+            try { await auth.signOut(); } catch (e) {}
+            showLogin();
+        }
+        // coming back from the email app / another tab: check right away
+        document.addEventListener('visibilitychange', function() { if (verifyActive && !document.hidden) checkEmailVerified(false); });
+        window.addEventListener('focus', function() { if (verifyActive) checkEmailVerified(false); });
+
         async function handleLogin(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim();
@@ -2041,14 +2190,12 @@
             btn.disabled = true;
             authBusy = true;
             let verifiedUser = null;
+            let needVerify = null;
             try {
                 const userCredential = await auth.signInWithEmailAndPassword(email, password);
                 const user = userCredential.user;
                 if (!user.emailVerified) {
-                    await auth.signOut();
-                    document.getElementById('verification-notice').classList.add('visible');
-                    errorEl.textContent = 'Please verify your email before logging in.';
-                    errorEl.classList.add('visible');
+                    needVerify = user; // stay signed in and send them to the verify page
                 } else {
                     verifiedUser = user;
                 }
@@ -2059,6 +2206,7 @@
             authBusy = false;
             btn.classList.remove('loading');
             btn.disabled = false;
+            if (needVerify) showVerifyEmail(needVerify);
             if (verifiedUser) {
                 document.getElementById('loading-overlay').classList.add('active');
                 await loadStudentProfile(verifiedUser);
@@ -2091,6 +2239,8 @@
             btn.disabled = true;
             authBusy = true;
             let created = false;
+            let existed = false;
+            let goVerify = false;
             try {
                 const userCred = await auth.createUserWithEmailAndPassword(email, password);
                 const user = userCred.user;
@@ -2100,13 +2250,17 @@
                     createdAt: firebase.firestore.FieldValue.serverTimestamp()
                 }), 15000);
                 // 2) then send the verification email (once)
-                try { await withTimeout(user.sendEmailVerification(), 12000); } catch (ve) { console.warn('Verification email failed:', ve); }
-                created = true;
-                try { await withTimeout(auth.signOut(), 8000); } catch (se) {}
+                // stay signed in: the next page waits for them to verify. The email sends in the background.
+                user.sendEmailVerification().catch(function(ve) {
+                    console.warn('Verification email failed:', ve);
+                    showToast('Could not send the email. Tap "Resend email".', 'error');
+                });
+                goVerify = true;
             } catch (err) {
                 if (err.code === 'auth/email-already-in-use') {
                     const r = await recoverExistingRegistration(name, email, password);
                     if (r === 'created') created = true;
+                    else if (r === 'exists') existed = true;
                     else { errorEl.textContent = r; errorEl.classList.add('visible'); }
                 } else {
                     console.error('Register failed:', err);
@@ -2118,6 +2272,18 @@
             authBusy = false;
             btn.classList.remove('loading');
             btn.disabled = false;
+            if (goVerify) {
+                document.getElementById('register-form').reset();
+                if (auth.currentUser) showVerifyEmail(auth.currentUser, { justSent: true });
+                else showLogin();
+                return false;
+            }
+            if (existed) {
+                document.getElementById('register-form').reset();
+                showLogin();
+                document.getElementById('login-email').value = email;
+                await showPopup('Already registered', 'This email already has an account.\n\nOpen the verification link we emailed you (check spam too), then sign in. If you cannot find it, try signing in and tap "Resend verification email".', { icon: 'info', confirmText: 'Go to sign in', showCancel: false });
+            }
             if (created) {
                 document.getElementById('register-form').reset();
                 showLogin();
@@ -2135,7 +2301,7 @@
                 const snap = await db.collection('studentProfiles').doc(user.uid).get();
                 if (snap.exists) {
                     await auth.signOut();
-                    return 'This email is already registered. Please sign in instead (or use Forgot Password).';
+                    return 'exists';
                 }
                 await db.collection('studentProfiles').doc(user.uid).set({
                     name: name, email: email, status: 'pending',
@@ -4144,15 +4310,11 @@
             document.getElementById('loading-overlay').classList.remove('active');
             if (user) {
                 if (!user.emailVerified) {
-                    // do NOT send another email here (login/register already handle that)
-                    try { await auth.signOut(); } catch (e2) {}
-                    document.getElementById('auth-container').classList.remove('hidden-auth');
-                    document.getElementById('dashboard-container').classList.remove('active');
-                    showLogin();
-                    document.getElementById('verification-notice').classList.add('visible');
-                    document.getElementById('login-email').value = user.email || '';
+                    // not verified yet: keep them signed in on the verify page (no extra email is sent here)
+                    if (!verifyActive) showVerifyEmail(user);
                     return;
                 }
+                if (verifyActive) return; // the verify page is handling this user
                 document.getElementById('loading-overlay').classList.add('active');
                 await loadStudentProfile(user);
                 document.getElementById('loading-overlay').classList.remove('active');
@@ -4167,7 +4329,7 @@
             ensureQuestions();
             document.getElementById('auth-container').classList.remove('hidden-auth');
             document.getElementById('dashboard-container').classList.remove('active');
-            showLogin();
+            if (!verifyActive) showLogin();
 
             window.showPage = showPage;
             window.handleLogin = handleLogin;
@@ -4179,6 +4341,9 @@
             window.togglePassword = togglePassword;
             window.resendVerification = resendVerification;
             window.checkApprovalStatus = checkApprovalStatus;
+            window.checkEmailVerified = checkEmailVerified;
+            window.resendVerifyEmail = resendVerifyEmail;
+            window.verifyBackToLogin = verifyBackToLogin;
             window.handleResetPassword = handleResetPassword;
             window.showToast = showToast;
             window.openSubjectDropdown = openSubjectDropdown;
